@@ -13,6 +13,75 @@ header{display:flex;align-items:center;justify-content:space-between;gap:7px;mar
 dialog{border:0;border-radius:18px;width:min(92vw,460px);max-height:90dvh;padding:20px;background:white;color:var(--ink);box-shadow:0 10px 60px #102e2544}dialog::backdrop{background:#132d26aa}dialog h2{margin:0 0 8px;font-size:25px}dialog p{margin:0 0 12px;color:var(--muted)}.rank{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:13px 10px;margin:6px 0;background:#eef3ed;border-radius:8px;text-align:left}.rank:first-child{background:#f5e6bf}.rank b{font-size:22px}.rank span{overflow-wrap:anywhere}.dialogbuttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.dialogbuttons button{padding:10px}.winner{font-size:19px;font-weight:850;margin:10px 0;color:#285d39}.sum{font-weight:800;margin-top:12px}
 @media(min-width:650px){main{padding:16px}.players{gap:12px}.player{padding:12px}.name{font-size:20px}.label{font-size:12px}.addbox{grid-template-columns:minmax(0,1fr) 50px;gap:6px}.entry{grid-template-columns:26px minmax(0,1fr) 29px}.entry small{font-size:12px}.entry button{font-size:22px}.entry input{font-size:18px}.clock{margin:13px 0 8px}}
 @media(orientation:landscape) and (max-height:500px){main{padding-top:4px}header{margin-bottom:4px}.status{min-height:28px;padding:4px;font-size:14px}.player{padding:5px}.name{min-height:30px;padding:5px}.clock{font-size:32px;margin:4px 0}.timer{min-height:40px}.progress{margin:4px 0 5px}.total{font-size:36px;margin:0 0 5px}.addbox{margin-bottom:4px}.bottom{margin-top:4px}}
+
+/* Consistent four-column scoreboard, including compact phone screens. */
+main{max-width:1160px;padding:max(12px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+header{min-height:44px;margin:0 0 10px;gap:8px}
+h1{font-size:clamp(18px,4.7vw,30px);white-space:nowrap;line-height:1.1;letter-spacing:-.6px}
+.tools{flex-shrink:0;gap:5px}
+.tools button{min-height:42px;padding:8px;white-space:nowrap;font-size:12px}
+.status{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0 0 10px;padding:8px 10px;font-size:15px;overflow-wrap:anywhere}
+.players{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
+.player{
+ --name-h:44px;--clock-h:48px;--timer-h:50px;--total-h:52px;--add-h:46px;--gap:7px;
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:var(--name-h) var(--clock-h) var(--timer-h) 5px 16px var(--total-h) var(--add-h) 16px minmax(0,1fr);
+ align-content:start;align-items:center;row-gap:var(--gap);padding:9px 5px 12px;
+ border:1.5px solid #d5dcd5;border-radius:13px;
+ box-shadow:0 2px 6px #17352b0b;
+}
+.player.active{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset,0 2px 6px #17352b0b}
+.player.expired{border-color:#d84642;box-shadow:0 0 0 1px #d84642 inset}
+.player>*{min-width:0;margin:0}
+.name{height:100%;min-height:0;padding:4px 2px;font-size:16px;line-height:1.15;letter-spacing:-.35px;border-radius:8px;text-align:center;text-overflow:ellipsis}
+.clock,.total{display:flex;align-items:center;justify-content:center;height:100%;margin:0;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-1px}
+.clock{font-size:clamp(20px,5.9vw,54px)}
+.total{font-size:clamp(27px,7.3vw,60px)}
+.total.wide{font-size:clamp(18px,4.8vw,40px);letter-spacing:-.8px}
+.timer{height:100%;min-height:0;padding:0 2px;font-size:clamp(13px,3.2vw,18px);border-radius:8px;letter-spacing:0}
+.progress{height:5px;margin:0}
+.label,.history-label{display:flex;justify-content:center;align-items:center;height:100%;margin:0;font-size:10px;font-weight:800;letter-spacing:.3px;white-space:nowrap;color:#607369;text-transform:uppercase}
+.addbox{height:100%;grid-template-columns:minmax(0,1fr) 44px;gap:5px;margin:0;align-items:stretch}
+.addbox input,.addbox button{height:100%;min-height:0;margin:0;padding:0 2px;border-radius:8px}
+.addbox input{font-size:16px;font-weight:650}
+.addbox button{font-size:25px;line-height:1}
+.history-label{font-size:9px;letter-spacing:0}
+.entries{align-self:start;display:grid;grid-auto-rows:42px;align-content:start;gap:5px;min-height:42px;padding:6px 0 0;border-top:1px solid #e8ece7}
+.entry{height:42px;grid-template-columns:14px minmax(0,1fr) 25px;gap:2px;align-items:center}
+.entry small{font-size:10px;text-align:center}
+.entry input{height:40px;min-height:0;font-size:16px;padding:0 1px;border-radius:7px}
+.entry button{height:40px;min-height:0;width:100%;font-size:20px;border-radius:7px}
+.entry button:focus-visible{outline-offset:0}
+.empty{display:grid;place-items:center;height:42px;padding:0;font-size:13px}
+.bottom{margin:12px 0 0;min-height:40px}
+.bottom button{min-height:40px;padding:8px 10px}
+.hint{margin:6px 0 0;font-size:12px;line-height:1.45}
+.notice strong{overflow-wrap:normal;letter-spacing:-1px}
+@media(min-width:650px){
+ main{padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+ .players{gap:12px}.player{--name-h:46px;--clock-h:64px;--timer-h:56px;--total-h:64px;--add-h:48px;--gap:9px;padding:12px}
+ .name{font-size:20px}.label,.history-label{font-size:12px}.entry{grid-template-columns:24px minmax(0,1fr) 36px;gap:4px}
+ .entry small{font-size:12px}.entry input{font-size:18px}.entry button{font-size:22px}
+ .tools button{font-size:14px;padding:10px 12px}.status{font-size:16px}
+}
+@media(max-width:480px){
+ main{padding-left:max(5px,env(safe-area-inset-left));padding-right:max(5px,env(safe-area-inset-right))}
+ .players{gap:4px}.player{--add-h:88px;--gap:6px;padding:7px 4px 10px;border-radius:10px}
+ .addbox{grid-template-columns:minmax(0,1fr);grid-template-rows:42px 42px;gap:4px}
+ .name{letter-spacing:-.5px}.entry{grid-template-columns:12px minmax(0,1fr) 21px;gap:1px}
+ .entry small{font-size:9px}.entry button{font-size:19px}
+ .history-label{font-size:9px}.tools button{padding:7px 6px;font-size:11px}
+}
+@media(max-width:350px){.player{padding-left:3px;padding-right:3px}.name{letter-spacing:-.7px}.entry{grid-template-columns:10px minmax(0,1fr) 18px}.entry input{font-size:16px}.tools{gap:3px}.tools button{font-size:10px;padding:6px 4px}h1{font-size:17px}}
+@media(orientation:landscape) and (max-height:500px){
+ main{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:8px}
+ header{min-height:36px;margin-bottom:5px}h1{font-size:22px}.tools button{min-height:36px;padding:6px 10px;font-size:12px}
+ .status{min-height:32px;margin-bottom:6px;padding:4px 8px;font-size:14px}
+ .player{--name-h:34px;--clock-h:40px;--timer-h:44px;--total-h:42px;--add-h:44px;--gap:4px;padding:6px 8px}
+ .name{font-size:16px}.clock{font-size:32px}.total{font-size:36px}.label,.history-label{font-size:10px}.addbox{grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:44px}
+ .bottom{margin-top:5px}.hint{margin-top:4px}
+}
+
 </style>
 </head>
 <body><main>
@@ -59,7 +128,7 @@ function release(){if(wake){const l=wake;wake=null;l.release().catch(()=>{});}}
 const panels=[];
 for(let i=0;i<4;i++){
  const section=document.createElement("section");section.className="player";section.style.setProperty("--accent",colors[i]);section.style.setProperty("--tint",tints[i]);
- section.innerHTML='<input class="name" aria-label="Nume jucător '+(i+1)+'" maxlength="30" autocomplete="off" spellcheck="false"><div class="clock">01:00</div><button class="timer">START</button><div class="progress"><div class="bar"></div></div><div class="label">Total</div><div class="total">0</div><div class="addbox"><input class="points" type="number" step="1" inputmode="text" placeholder="Pct." aria-label="Puncte noi"><button class="add" aria-label="Adaugă puncte">+</button></div><div class="entries"></div>';
+ section.innerHTML='<input class="name" aria-label="Nume jucător '+(i+1)+'" maxlength="30" autocomplete="off" spellcheck="false"><div class="clock">01:00</div><button class="timer">START</button><div class="progress"><div class="bar"></div></div><div class="label">Total</div><div class="total">0</div><div class="addbox"><input class="points" type="number" step="1" inputmode="text" placeholder="Pct." aria-label="Puncte noi"><button class="add" aria-label="Adaugă puncte">+</button></div><div class="history-label">Puncte / tură</div><div class="entries"></div>';
  $("players").append(section);
  const q=s=>section.querySelector(s),p={section,name:q(".name"),clock:q(".clock"),timer:q(".timer"),bar:q(".bar"),total:q(".total"),points:q(".points"),entries:q(".entries")};panels.push(p);
  p.name.value=name(i);p.name.oninput=()=>{g.names[i]=p.name.value.trim().slice(0,30);save();render();};p.name.onblur=()=>{g.names[i]=name(i);p.name.value=name(i);save();render();};
@@ -82,7 +151,7 @@ function renderRows(i){
 }
 function render(){
  for(let i=0;i<4;i++){const p=panels[i],running=g.running===i,last=g.running<0&&g.last===i,ms=running?Math.max(0,Math.min(DURATION,g.deadline-Date.now())):last?g.remaining:DURATION;
- p.section.classList.toggle("active",running);p.section.classList.toggle("urgent",running&&ms<=10000);p.section.classList.toggle("expired",last&&g.expired);p.clock.textContent=format(ms);p.bar.style.width=(ms/DURATION*100)+"%";p.timer.textContent=running?"STOP":"START";p.timer.classList.toggle("stop",running);p.timer.setAttribute("aria-label",(running?"Oprește ":"Pornește ")+name(i));p.total.textContent=total(g.rows[i]);if(document.activeElement!==p.name)p.name.value=name(i);
+ p.section.classList.toggle("active",running);p.section.classList.toggle("urgent",running&&ms<=10000);p.section.classList.toggle("expired",last&&g.expired);p.clock.textContent=format(ms);p.bar.style.width=(ms/DURATION*100)+"%";p.timer.textContent=running?"STOP":"START";p.timer.classList.toggle("stop",running);p.timer.setAttribute("aria-label",(running?"Oprește ":"Pornește ")+name(i));p.total.textContent=total(g.rows[i]);p.total.classList.toggle("wide",String(total(g.rows[i])).length>4);if(document.activeElement!==p.name)p.name.value=name(i);
  }
  $("status").textContent=g.running>=0?name(g.running)+" joacă":g.last>=0?name(g.last)+(g.expired?" · Timp expirat":" · Tura oprită"):"Alege jucătorul care începe";
  $("sound").textContent="Sunet "+(g.sound?"ON":"OFF");$("undo").disabled=!g.undo.length;
