@@ -234,18 +234,36 @@ h1{font-size:clamp(18px,4.7vw,30px);white-space:nowrap;line-height:1.1;letter-sp
 #cloud-check-vault{width:100%;margin:5px 0;min-height:40px;font-size:13px}#cloud-disconnect{white-space:normal;line-height:1.2;font-size:12px}.collaboration-status{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#e5eee7;color:#245b46;font-size:12px;font-weight:700;line-height:1.35}.collaboration-status[hidden]{display:none}
 .app-refresh{background:#dcece1!important;color:#17352b!important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}.app-refresh span{font-size:19px;line-height:1}.app-refresh:disabled{opacity:.65}.app-update-status{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#e5eee7;color:#245b46;font-size:12px;font-weight:750;line-height:1.35}.app-update-status.error{background:#f9e4e3;color:#8f292b}.app-update-status[hidden]{display:none}
 @media(max-width:600px){header{flex-wrap:wrap}.tools{flex-wrap:wrap;justify-content:flex-end;min-width:0}.app-refresh{gap:3px}.app-refresh span{font-size:15px}}
+
+/* Quiet, stable sync indicator. No banners or animations during normal play. */
+.bottom{gap:6px;align-items:center;margin-top:8px;min-height:32px}
+.bottom #saved{min-width:0;font-size:11px;font-weight:500;white-space:nowrap;color:var(--muted)}
+.bottom #saved[data-state="warning"]{color:#a82d35;font-weight:750}
+.bottom button{font-size:11px;padding:6px 9px;min-height:34px}
+.bottom #cloud-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:77px;white-space:nowrap;background:transparent;color:var(--muted);font-weight:650;border:1px solid #d5dcd5}
+.sync-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#a6b2a9;flex:none}
+#cloud-open[data-state="synced"] .sync-dot{background:#43835c}
+#cloud-open[data-state="pending"] .sync-dot{background:#a6b2a9}
+#cloud-open[data-state="warning"] .sync-dot{background:#bd8b32}
+#cloud-open[data-state="warning"]{border-color:#d8bf91}
+#cloud-dialog .collaboration-status{margin:0 0 10px;background:transparent;border:0;padding:0 2px;color:var(--muted);font-size:12px;font-weight:500}
+.help-fold{margin:4px 2px 0;color:var(--muted);font-size:11px}
+.help-fold summary{cursor:pointer;min-height:24px;padding:4px 0;width:max-content;font-weight:500}
+.help-fold .hint{font-size:11px;margin:3px 0 0}
+.game-saved-notice,.app-update-status:not(.error){margin:0 0 5px;padding:3px 6px;border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:600;text-align:center}
+@media(min-width:650px){.bottom button{font-size:12px}.bottom #saved{font-size:12px}}
 </style>
 </head>
 <body><main>
 <header><div class="brand"><img src="./icon.svg" width="48" height="48" alt=""><div><h1>SCRABBLE</h1><span>SCOR &amp; TIMP</span></div></div><div class="tools"><button id="app-refresh" class="app-refresh" type="button" aria-label="Actualizează aplicația la versiunea publicată" title="Actualizează aplicația"><span aria-hidden="true">↻</span> Actualizează</button><button id="sound" aria-label="Activează sau dezactivează sunetul">Sunet ON</button><button id="history-open">Istoric</button><button id="final" class="finalbtn">Încheie jocul</button><button id="reset">Joc nou</button></div></header>
 <section class="shared-timer" id="shared-timer" aria-label="Cronometru comun"><div class="turn-info"><div class="turn-label">LA RÂND</div><div id="turn-name" class="turn-name"></div><div id="turn-choices" class="turn-choices" aria-label="Alege jucătorul la rând"></div></div><div class="shared-clock-wrap"><div id="shared-clock" class="shared-clock">01:00</div><div class="shared-progress"><div id="shared-bar"></div></div><div id="status" class="shared-status" aria-live="polite">Pregătit</div></div><div class="shared-actions"><button id="shared-start" class="shared-start">START</button><button id="shared-reset">↻ 60 s</button><button id="shared-next">Următorul →</button></div></section>
-<div id="app-update-status" class="app-update-status" role="status" hidden></div><div id="game-saved-notice" class="game-saved-notice" role="status" hidden></div><div id="collaboration-status" class="collaboration-status" role="status" hidden></div><div class="countbar"><span>Jucători</span><div class="counts" aria-label="Număr jucători"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="choose-players">Alege jucătorii</button></div><div class="order-caption"><span>Ordinea de joc · locul actual pe fiecare card</span><span>Ține apăsat și trage ↔</span></div><div class="players" id="players"></div><div id="order-announcement" class="sr-only" aria-live="polite"></div>
-<div class="bottom"><span id="saved" role="status">Salvare automată</span><button id="cloud-open" class="cloud-button">☁ GitHub</button><button id="backup-open">Copii / Jocuri</button><button id="undo">Anulează ultima adăugare</button></div>
-<p class="hint">Atinge numele ca să îl schimbi. Cronometrul comun pornește la START, se oprește la PAUZĂ și continuă de unde a rămas. Următorul selectează următorul jucător și pregătește 60 de secunde. Jucătorii ascunși își păstrează punctele. Scrie punctele și apasă + pentru adunare sau − pentru scădere. Poți modifica fiecare punctaj din listă; totalul se recalculează automat. Ține apăsat pe mânerul deasupra numelui și trage cardul pentru a schimba ordinea.</p>
+<div id="app-update-status" class="app-update-status" role="status" hidden></div><div id="game-saved-notice" class="game-saved-notice" role="status" hidden></div><div class="countbar"><span>Jucători</span><div class="counts" aria-label="Număr jucători"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="choose-players">Alege jucătorii</button></div><div class="order-caption"><span>Ordinea de joc · locul actual pe fiecare card</span><span>Ține apăsat și trage ↔</span></div><div class="players" id="players"></div><div id="order-announcement" class="sr-only" aria-live="polite"></div>
+<div class="bottom"><span id="saved" role="status">Salvare automată</span><button id="cloud-open" class="cloud-button" data-state="offline" title="GitHub · neconectat" aria-label="Sincronizare GitHub"><span class="sync-dot" aria-hidden="true"></span><span>GitHub</span></button><button id="backup-open">Copii / Jocuri</button><button id="undo" aria-label="Anulează ultima adăugare" title="Anulează ultima adăugare">↶ Anulează</button></div>
+<details class="help-fold"><summary>Ajutor</summary><p class="hint">Atinge numele ca să îl schimbi. Cronometrul comun pornește la START, se oprește la PAUZĂ și continuă de unde a rămas. Următorul selectează următorul jucător și pregătește 60 de secunde. Jucătorii ascunși își păstrează punctele. Scrie punctele și apasă + pentru adunare sau − pentru scădere. Poți modifica fiecare punctaj din listă; totalul se recalculează automat. Ține apăsat pe mânerul deasupra numelui și trage cardul pentru a schimba ordinea.</p></details>
 </main>
 <div class="notice" id="notice" hidden role="alert"><div><strong>TIMP EXPIRAT!</strong><span id="notice-name"></span></div></div>
 <dialog id="confirm"><h2>Joc nou?</h2><p>Rezultatele și data partidei actuale vor fi salvate în Istoric înainte de resetare. Numele și ordinea jucătorilor rămân.</p><div class="dialogbuttons"><button id="cancel">Anulează</button><button id="yes" class="finalbtn">Arhivează și începe</button></div></dialog>
-<dialog id="choose-dialog"><h2>Alege jucătorii</h2><p>Selectează 2–4 persoane. Punctajele celor ascunși nu se șterg.</p><div id="player-choices"></div><div class="dialogbuttons"><button id="choose-cancel">Anulează</button><button id="choose-save" class="finalbtn">Confirmă</button></div></dialog><dialog id="history-dialog"><div class="history-top"><h2>Istoric partide</h2><button id="history-refresh" type="button">↻ GitHub</button></div><p id="history-count"></p><p id="history-sync-status" role="status" class="history-sync-status"></p><div id="history-list"></div><div class="dialogbuttons"><button id="history-export">Salvează copie în Fișiere</button><button id="history-close" class="finalbtn">Închide</button></div></dialog><dialog id="cloud-dialog"><h2>Sincronizare GitHub</h2><p>Salvează partidele într-un repository privat și accesează-le de pe iPad, iPhone sau calculator. Copiile locale rămân intacte.</p><div id="cloud-status" role="status" class="cloud-status">Neconectat. Jocurile sunt salvate local.</div><div id="cloud-config" class="cloud-config"><label for="cloud-repo">Repository privat</label><input id="cloud-repo" value="SimpleJoysAbode/scrabble-data" autocomplete="off" autocapitalize="none" spellcheck="false"><label for="cloud-device">Numele dispozitivului</label><input id="cloud-device" maxlength="40" placeholder="iPad, iPhone, PC"><label for="cloud-token">Token GitHub fine-grained</label><input id="cloud-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…"><p class="cloud-note">Tokenul trebuie să aibă acces numai la acest repository: Contents — Read and write. Nu este trimis în repository și nu apare în codul public. Îl poți memora criptat pe acest dispozitiv, în două copii locale. Nu trebuie să-l reintroduci la fiecare deschidere.</p><label class="cloud-remember"><input id="cloud-remember" type="checkbox" checked> <span>Ține-mă conectat pe acest dispozitiv</span></label><p id="cloud-remember-status" class="cloud-note"></p><button id="cloud-forget" type="button" hidden>Șterge tokenul memorat</button><div class="cloud-links"><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Creează repository privat</a><a href="https://github.com/settings/personal-access-tokens/new?name=Scrabble%20sync&amp;target_name=SimpleJoysAbode&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">Creează token</a></div><button id="cloud-connect" class="finalbtn">Conectează și sincronizează</button></div><div id="cloud-connected" hidden><div class="dialogbuttons"><button id="cloud-sync" class="finalbtn">Sincronizează acum</button><button id="cloud-disconnect">Deconectează și uită tokenul</button></div><p id="cloud-confirmed" class="cloud-note" aria-live="polite"></p><button id="cloud-check-vault" type="button">Verifică tokenul memorat</button><a id="cloud-repo-link" target="_blank" rel="noopener noreferrer">Verifică fișierele în GitHub</a><h3>Partide disponibile pe alte dispozitive</h3><div id="cloud-games"></div><p class="cloud-note">Toate partidele, finalizate sau în desfășurare, sunt vizibile în Istoric. Poți continua o partidă de pe alt dispozitiv fără să înlocuiești automat jocul actual.</p></div><button id="cloud-close" class="cloud-close">Închide</button></dialog><dialog id="backup-dialog"><h2>Jocuri salvate</h2><p>Jocurile sunt salvate pe acest dispozitiv. Salvează și o copie în Fișiere / iCloud Drive pentru protecție dacă datele browserului sunt șterse.</p><p id="persistence" aria-live="polite">Se verifică stocarea...</p><div class="backup-actions"><button id="persist">Protejează stocarea</button><button id="test-sound">Testează alarma</button></div><div id="archived-games"></div><div class="backup-actions"><button id="backup-export" class="finalbtn">Salvează în Fișiere</button><label class="import-label">Importă copie<input id="backup-import" type="file" accept=".json,application/json"></label><button id="backup-close">Închide</button></div></dialog>
+<dialog id="choose-dialog"><h2>Alege jucătorii</h2><p>Selectează 2–4 persoane. Punctajele celor ascunși nu se șterg.</p><div id="player-choices"></div><div class="dialogbuttons"><button id="choose-cancel">Anulează</button><button id="choose-save" class="finalbtn">Confirmă</button></div></dialog><dialog id="history-dialog"><div class="history-top"><h2>Istoric partide</h2><button id="history-refresh" type="button">↻ GitHub</button></div><p id="history-count"></p><p id="history-sync-status" role="status" class="history-sync-status"></p><div id="history-list"></div><div class="dialogbuttons"><button id="history-export">Salvează copie în Fișiere</button><button id="history-close" class="finalbtn">Închide</button></div></dialog><dialog id="cloud-dialog"><h2>Sincronizare GitHub</h2><p>Salvează partidele într-un repository privat și accesează-le de pe iPad, iPhone sau calculator. Copiile locale rămân intacte.</p><div id="cloud-status" role="status" class="cloud-status">Neconectat. Jocurile sunt salvate local.</div><div id="collaboration-status" class="collaboration-status" hidden></div><div id="cloud-config" class="cloud-config"><label for="cloud-repo">Repository privat</label><input id="cloud-repo" value="SimpleJoysAbode/scrabble-data" autocomplete="off" autocapitalize="none" spellcheck="false"><label for="cloud-device">Numele dispozitivului</label><input id="cloud-device" maxlength="40" placeholder="iPad, iPhone, PC"><label for="cloud-token">Token GitHub fine-grained</label><input id="cloud-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…"><p class="cloud-note">Tokenul trebuie să aibă acces numai la acest repository: Contents — Read and write. Nu este trimis în repository și nu apare în codul public. Îl poți memora criptat pe acest dispozitiv, în două copii locale. Nu trebuie să-l reintroduci la fiecare deschidere.</p><label class="cloud-remember"><input id="cloud-remember" type="checkbox" checked> <span>Ține-mă conectat pe acest dispozitiv</span></label><p id="cloud-remember-status" class="cloud-note"></p><button id="cloud-forget" type="button" hidden>Șterge tokenul memorat</button><div class="cloud-links"><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Creează repository privat</a><a href="https://github.com/settings/personal-access-tokens/new?name=Scrabble%20sync&amp;target_name=SimpleJoysAbode&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">Creează token</a></div><button id="cloud-connect" class="finalbtn">Conectează și sincronizează</button></div><div id="cloud-connected" hidden><div class="dialogbuttons"><button id="cloud-sync" class="finalbtn">Sincronizează acum</button><button id="cloud-disconnect">Deconectează și uită tokenul</button></div><p id="cloud-confirmed" class="cloud-note" aria-live="polite"></p><button id="cloud-check-vault" type="button">Verifică tokenul memorat</button><a id="cloud-repo-link" target="_blank" rel="noopener noreferrer">Verifică fișierele în GitHub</a><h3>Partide disponibile pe alte dispozitive</h3><div id="cloud-games"></div><p class="cloud-note">Toate partidele, finalizate sau în desfășurare, sunt vizibile în Istoric. Poți continua o partidă de pe alt dispozitiv fără să înlocuiești automat jocul actual.</p></div><button id="cloud-close" class="cloud-close">Închide</button></dialog><dialog id="backup-dialog"><h2>Jocuri salvate</h2><p>Jocurile sunt salvate pe acest dispozitiv. Salvează și o copie în Fișiere / iCloud Drive pentru protecție dacă datele browserului sunt șterse.</p><p id="persistence" aria-live="polite">Se verifică stocarea...</p><div class="backup-actions"><button id="persist">Protejează stocarea</button><button id="test-sound">Testează alarma</button></div><div id="archived-games"></div><div class="backup-actions"><button id="backup-export" class="finalbtn">Salvează în Fișiere</button><label class="import-label">Importă copie<input id="backup-import" type="file" accept=".json,application/json"></label><button id="backup-close">Închide</button></div></dialog>
 <script>
 "use strict";
 (()=>{
@@ -381,7 +399,11 @@ else{
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){return false;}}
 function reportStorage(){
  const count=Number(savePrimary)+Number(saveMirror)+Number(dbOK);
- $("saved").textContent=conflict?"Altă filă a modificat jocul. Reîncarcă după export.":count>=2?"Salvat · "+count+" copii":count===1?"Salvat · 1 copie":"NESALVAT – salvează în Fișiere!";
+ const el=$("saved"),label=conflict?"Verifică salvarea":count?"Salvat local":"Nesalvat";
+ if(el.textContent!==label)el.textContent=label;
+ el.dataset.state=conflict||!count?"warning":"saved";
+ el.title=conflict?"Altă filă a modificat jocul. Exportă o copie înainte de reîncărcare.":count?"Salvat local · "+count+" copie/copii":"Salvarea locală a eșuat. Exportă o copie în Fișiere.";
+ el.setAttribute("aria-label",el.title);
  $("persistence").textContent=persisted?"Stocare persistentă activă.":db?"Rezervă IndexedDB disponibilă.":"Salvare locală; recomandăm o copie în Fișiere.";
 }
 function openDB(){return new Promise(resolve=>{
@@ -779,7 +801,7 @@ $("history-export").onclick=exportGame;
 let savedNoticeTimeout=null;
 function showSavedNotice(played){
  const el=$("game-saved-notice");clearTimeout(savedNoticeTimeout);
- el.textContent=played?"Partida anterioară a fost salvată în Istoric. Joc nou pregătit.":"Joc nou pregătit.";
+ el.textContent=played?"Partidă salvată · Joc nou":"Joc nou";
  el.hidden=false;savedNoticeTimeout=setTimeout(()=>{el.hidden=true;},4500);
 }
 function freshGameFrom(previous){
@@ -821,9 +843,17 @@ $("cloud-repo").value=typeof safePref.repo==="string"?safePref.repo:"SimpleJoysA
 $("cloud-device").value=typeof safePref.label==="string"?safePref.label:"";
 function cloudMessage(msg){$("cloud-status").textContent=msg;}
 function credentialMessage(msg){$("cloud-remember-status").textContent=msg;$("cloud-forget").hidden=!cloud.remembered;}
+function syncIndicator(state){
+ if(state.issue)return {key:"warning",label:state.issue};
+ if(!state.connected)return {key:"offline",label:"GitHub · neconectat"};
+ if(state.dirty||!state.verified)return {key:"pending",label:"GitHub · modificări în așteptare"};
+ return {key:"synced",label:"GitHub · copie verificată"};
+}
+let cloudSyncIssue="",cloudMergeConflict=false;
 function cloudUI(){
  $("cloud-config").hidden=cloud.connected;$("cloud-connected").hidden=!cloud.connected;
- $("cloud-open").textContent=cloud.busy?"☁ Se verifică…":cloud.connected?(cloud.dirty?"☁ În așteptare":cloud.verified?(cloud.gameCount?"☁ GitHub ✓":"☁ GitHub · 0 jocuri"):"☁ Conectat"):"☁ GitHub";
+ const indicator=syncIndicator({connected:cloud.connected,dirty:cloud.dirty,verified:cloud.verified,issue:cloudSyncIssue||(cloudMergeConflict?"GitHub · versiuni diferite, păstrate în Istoric":"")});
+ const button=$("cloud-open");button.dataset.state=indicator.key;button.title=indicator.label;button.setAttribute("aria-label",indicator.label+". Deschide setările de sincronizare.");
  $("cloud-confirmed").textContent=cloud.remembered?("Token memorat criptat · "+cloud.vaultCopies+" copii verificate pe acest dispozitiv."+(persisted?" Stocare persistentă activă.":"")):"Tokenul nu este memorat; reconectarea va fi necesară după închidere.";
  $("cloud-check-vault").disabled=cloud.busy||!cloud.token;
  $("cloud-repo-link").href=cloud.repo&&cloud.branch?"https://github.com/"+cloud.repo.split("/").map(encodeURIComponent).join("/")+"/tree/"+encodeURIComponent(cloud.branch)+"/"+CLOUD_DIR:"https://github.com/";
@@ -1068,8 +1098,8 @@ function updateCollaborationStatus(){
  const el=$("collaboration-status");if(!cloud.connected){el.hidden=true;return;}
  const peers=[...cloud.files.values()].filter(({data})=>data.deviceId!==deviceId&&data.current?.gameId===g.gameId&&!data.current.finishedAt);
  const others=[...cloud.files.values()].filter(({data})=>data.deviceId!==deviceId&&data.current?.gameId!==g.gameId&&hasConfirmedScore(data.current)&&!data.current.finishedAt);
- const status=peers.length?"Partidă comună · "+(peers.length+1)+" dispozitive conectate la această partidă":others.length&&!hasConfirmedScore(g)?"Există o partidă pe alt dispozitiv · Istoric → Alătură-te partidei":"Sincronizare între dispozitive activă";
- el.textContent=status;el.hidden=false;
+ const status=cloudMergeConflict?"Versiuni vechi incompatibile. Punctajele au fost păstrate separat în Istoric.":peers.length?"Partidă comună · "+(peers.length+1)+" dispozitive cu aceeași partidă":others.length&&!hasConfirmedScore(g)?"Există o partidă pe alt dispozitiv · Istoric → Alătură-te partidei":"";
+ el.textContent=status;el.hidden=!status;
 }
 function reconcileSharedGame(){
  if(document.activeElement?.closest(".entry")||drag?.active||!isCurrentRevision())return;
@@ -1077,7 +1107,7 @@ function reconcileSharedGame(){
  for(const s of sharedCandidates(g,cloud.files,archiveList().games)){
   const next=mergeSharedGame(merged,s);if(next)merged=next;else unmerged=true;
  }
- if(unmerged){$("collaboration-status").hidden=false;$("collaboration-status").textContent="Există versiuni vechi incompatibile. Punctajele au fost păstrate separat în Istoric.";}
+ cloudMergeConflict=unmerged;
  const corrected={...merged,names:merged.names.slice(),activePlayers:merged.activePlayers.slice(),playerOrder:merged.playerOrder.slice()};
  if(migrateLegacyRoster(corrected))merged=corrected;
  if(collaborationFingerprint(merged)===collaborationFingerprint(before))return;
@@ -1107,9 +1137,9 @@ async function readVerifiedCloudFile(file){
 }
 async function syncCloud(){
  if(!cloud.connected||cloud.busy)return false;
- if(!navigator.onLine){cloud.dirty=true;cloudMessage("Fără internet. Partida rămâne salvată local.");cloudUI();return false;}
- if(!isCurrentRevision()){cloud.dirty=true;cloudMessage("Altă filă a modificat partida. Exportă înainte de reîncărcare.");cloudUI();return false;}
- const epoch=cloud.epoch;cloud.busy=true;cloudUI();cloudMessage("Se verifică partidele din GitHub...");
+ if(!navigator.onLine){cloud.dirty=true;cloudSyncIssue="GitHub · fără internet";cloudMessage("Fără internet. Partida rămâne salvată local.");cloudUI();return false;}
+ if(!isCurrentRevision()){cloud.dirty=true;cloudSyncIssue="GitHub · verifică salvarea locală";cloudMessage("Altă filă a modificat partida. Exportă înainte de reîncărcare.");cloudUI();return false;}
+ const epoch=cloud.epoch;cloud.busy=true;cloudUI();if(!cloud.verified)cloudMessage("Se verifică partidele din GitHub...");
  let success=false;
  try{
   const file="device-"+deviceId+".json";
@@ -1140,7 +1170,7 @@ async function syncCloud(){
    const counts=cloudCounts(confirmed.data);
    cloud.gameCount=counts.totalGames;cloud.pointCount=counts.pointCount;cloud.verified=true;
    cloud.dirty=cloudFingerprint(cloudFile(confirmed.data))!==cloudFingerprint(confirmed.data);
-   cloud.lastAt=Date.now();success=true;
+   cloud.lastAt=Date.now();success=true;cloudSyncIssue="";
    const at=new Date(cloud.lastAt).toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
    cloudMessage(cloud.dirty?"Copia anterioară a fost confirmată. Se încarcă modificările noi...":counts.totalGames?
     "Verificat pe GitHub la "+at+" · "+counts.archived+" partide în istoric"+(counts.current?" + partida curentă ("+counts.pointCount+" punctaje)":"")+". Copia a fost citită înapoi cu succes.":
@@ -1148,7 +1178,7 @@ async function syncCloud(){
    cacheRemoteHistory();renderCloudGames();updateCollaborationStatus();if($("history-dialog").open)renderHistory();break;
   }
   if(!success)throw Error("Nu s-a putut confirma copia după trei încercări.");
- }catch(e){if(epoch===cloud.epoch){cloud.dirty=true;cloudMessage("Nesincronizat: "+(e.message||"eroare de rețea")+". Copiile locale rămân.");}}
+ }catch(e){if(epoch===cloud.epoch){cloud.dirty=true;cloudSyncIssue="GitHub · sincronizare nereușită";cloudMessage("Nesincronizat: "+(e.message||"eroare de rețea")+". Copiile locale rămân.");}}
  finally{if(epoch===cloud.epoch){cloud.busy=false;cloudUI();if($("history-dialog").open)historySyncStatus();if(success&&cloud.dirty)scheduleCloud();}}
  return success;
 }
@@ -1160,14 +1190,14 @@ function scheduleCloud(){
 async function disconnectCloud(){
  if(!window.confirm("Deconectezi acest dispozitiv și elimini tokenul memorat? Partidele nu vor fi șterse."))return;
  cloud.forgetting=true;cloud.epoch++;clearTimeout(cloud.timer);clearInterval(cloud.poll);cloud.token="";cloud.connected=false;cloud.busy=false;cloud.dirty=false;cloud.verified=false;cloud.gameCount=0;cloud.files=new Map();$("cloud-token").value="";
- await forgetCloudCredentials();cloud.forgetting=false;cloud.retryAt=Date.now()+30000;cloudUI();updateCollaborationStatus();cloudMessage("Deconectat. Jocurile și istoricul rămân salvate local.");
+ await forgetCloudCredentials();cloud.forgetting=false;cloud.retryAt=Date.now()+30000;cloudSyncIssue="";cloudMergeConflict=false;cloudUI();updateCollaborationStatus();cloudMessage("Deconectat. Jocurile și istoricul rămân salvate local.");
 }
 async function connectCloud(credentials=null){
  if(cloud.busy||cloud.forgetting)return;
  const auto=!!credentials,token=auto?credentials.token:$("cloud-token").value.trim(),repo=auto?credentials.repo:$("cloud-repo").value.trim(),label=String(auto?credentials.label||"Dispozitiv":$("cloud-device").value.trim()||"Dispozitiv").slice(0,40);
  if(!/^github_pat_[A-Za-z0-9_]+$/.test(token)){cloudMessage("Introdu un token fine-grained GitHub (github_pat_…). Nu folosi un token clasic.");return;}
  if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)){cloudMessage("Introdu repository-ul ca proprietar/nume.");return;}
- cloud.epoch++;clearInterval(cloud.poll);cloud.rememberWanted=auto||$("cloud-remember").checked;cloud.token=token;cloud.repo=repo;cloud.label=label;cloud.busy=true;cloud.verified=false;cloud.files=new Map();cloudUI();
+ cloud.epoch++;clearInterval(cloud.poll);cloudSyncIssue="";cloudMergeConflict=false;cloud.rememberWanted=auto||$("cloud-remember").checked;cloud.token=token;cloud.repo=repo;cloud.label=label;cloud.busy=true;cloud.verified=false;cloud.files=new Map();cloudUI();
  cloudMessage(auto?"Reconectare automată la GitHub...":"Se verifică accesul la repository...");
  try{
   const meta=await gh(cloudPath(""));
@@ -1178,12 +1208,12 @@ async function connectCloud(credentials=null){
   cloud.connected=true;write(CLOUD_PREF,{repo,label});$("cloud-token").value="";
   if(cloud.rememberWanted){if(!auto||cloud.vaultCopies<2){const stored=await rememberCloudCredentials({repo,label,token});cloud.remembered=stored||(auto&&cloud.vaultCopies>0);}credentialMessage(cloud.remembered?"Token memorat criptat local.":"Browserul nu a permis memorarea criptată. Tokenul este disponibil doar în sesiunea actuală.");}
   else await forgetCloudCredentials();
- }catch(e){cloud.token="";cloud.connected=false;cloud.retryAt=Date.now()+([401,403,404].includes(e.status)?300000:30000);cloudMessage((auto?"Reconectare nereușită; tokenul memorat rămâne păstrat: ":"")+(e.message||"Conectarea nu a reușit."));}
+ }catch(e){cloud.token="";cloud.connected=false;cloudSyncIssue="GitHub · conexiune nereușită";cloud.retryAt=Date.now()+([401,403,404].includes(e.status)?300000:30000);cloudMessage((auto?"Reconectare nereușită; tokenul memorat rămâne păstrat: ":"")+(e.message||"Conectarea nu a reușit."));}
  finally{cloud.busy=false;cloudUI();}
  if(cloud.connected){cloud.dirty=true;await syncCloud();cloud.poll=setInterval(()=>{if(!document.hidden)syncCloud();},10000);}
 }
 
-$("cloud-open").onclick=()=>{cloudUI();renderCloudGames();$("cloud-dialog").showModal();};
+$("cloud-open").onclick=()=>{cloudUI();updateCollaborationStatus();renderCloudGames();$("cloud-dialog").showModal();};
 $("cloud-close").onclick=()=>$("cloud-dialog").close();
 $("cloud-connect").onclick=()=>{if($("cloud-remember").checked)requestPersistence().catch(()=>{});connectCloud();};$("cloud-forget").onclick=async()=>{if(window.confirm("Elimini tokenul memorat de pe acest dispozitiv?")){cloud.forgetting=true;await forgetCloudCredentials();cloud.forgetting=false;}};
 $("cloud-check-vault").onclick=checkRememberedToken;
