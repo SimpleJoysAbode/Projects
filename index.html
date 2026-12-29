@@ -195,6 +195,10 @@ h1{font-size:clamp(18px,4.7vw,30px);white-space:nowrap;line-height:1.1;letter-sp
 @media(max-width:365px){.brand{gap:5px}.brand h1{font-size:16px}.tools button{font-size:10px;padding:5px 4px}}
 
 .cloud-config .cloud-remember{display:flex;align-items:center;gap:8px;padding:8px 0;color:var(--ink)}.cloud-config .cloud-remember input{width:24px;height:24px;min-height:0;margin:0;accent-color:#17352b}.cloud-config .cloud-remember span{font-size:14px}.cloud-config #cloud-forget[hidden]{display:none}#cloud-repo-link{display:block;color:#245b46;font-size:13px;font-weight:650;margin:10px 0;overflow-wrap:anywhere}
+
+.history-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.history-top h2{margin:0}.history-top button{min-height:38px;padding:8px 12px;color:#245b46;background:#e2eee5;white-space:nowrap;font-size:13px}
+#history-count{font-weight:700;margin-bottom:6px}.history-sync-status{font-size:12px!important;background:#eef3ed;border-radius:8px;padding:9px 10px;line-height:1.45}
+.history-labels{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 5px}.history-state{font-size:11px;font-weight:750;border-radius:6px;background:#edf0ed;color:#51665a;padding:5px 7px}.history-state.finished{background:#e2eee3;color:#245b46}.history-state.ongoing{background:#f8eaca;color:#795819}.history-game .history-origin{font-size:12px;font-weight:700;color:#245b46;overflow-wrap:anywhere;margin:7px 0 4px}.history-resume{width:100%;margin-top:8px;min-height:40px}
 </style>
 </head>
 <body><main>
@@ -207,7 +211,7 @@ h1{font-size:clamp(18px,4.7vw,30px);white-space:nowrap;line-height:1.1;letter-sp
 <div class="notice" id="notice" hidden role="alert"><div><strong>TIMP EXPIRAT!</strong><span id="notice-name"></span></div></div>
 <dialog id="result"><h2>Clasament final</h2><div class="winner" id="winner"></div><div id="ranking"></div><div class="sum" id="sum"></div><div class="dialogbuttons"><button id="close-result">Înapoi la joc</button><button id="new-from-result" class="finalbtn">Joc nou</button></div></dialog>
 <dialog id="confirm"><h2>Joc nou?</h2><p>Rezultatele și data partidei actuale vor fi salvate în Istoric înainte de resetare. Numele și ordinea jucătorilor rămân.</p><div class="dialogbuttons"><button id="cancel">Anulează</button><button id="yes" class="finalbtn">Arhivează și începe</button></div></dialog>
-<dialog id="choose-dialog"><h2>Alege jucătorii</h2><p>Selectează 2–4 persoane. Punctajele celor ascunși nu se șterg.</p><div id="player-choices"></div><div class="dialogbuttons"><button id="choose-cancel">Anulează</button><button id="choose-save" class="finalbtn">Confirmă</button></div></dialog><dialog id="history-dialog"><h2>Istoric partide</h2><p id="history-count"></p><div id="history-list"></div><div class="dialogbuttons"><button id="history-export">Salvează copie în Fișiere</button><button id="history-close" class="finalbtn">Închide</button></div></dialog><dialog id="cloud-dialog"><h2>Sincronizare GitHub</h2><p>Salvează partidele într-un repository privat și accesează-le de pe iPad, iPhone sau calculator. Copiile locale rămân intacte.</p><div id="cloud-status" role="status" class="cloud-status">Neconectat. Jocurile sunt salvate local.</div><div id="cloud-config" class="cloud-config"><label for="cloud-repo">Repository privat</label><input id="cloud-repo" value="SimpleJoysAbode/scrabble-data" autocomplete="off" autocapitalize="none" spellcheck="false"><label for="cloud-device">Numele dispozitivului</label><input id="cloud-device" maxlength="40" placeholder="iPad, iPhone, PC"><label for="cloud-token">Token GitHub fine-grained</label><input id="cloud-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…"><p class="cloud-note">Tokenul trebuie să aibă acces numai la acest repository: Contents — Read and write. Nu este trimis în repository și nu apare în codul public. Îl poți memora criptat în browserul acestui dispozitiv.</p><label class="cloud-remember"><input id="cloud-remember" type="checkbox" checked> <span>Ține-mă conectat pe acest dispozitiv</span></label><p id="cloud-remember-status" class="cloud-note"></p><button id="cloud-forget" type="button" hidden>Șterge tokenul memorat</button><div class="cloud-links"><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Creează repository privat</a><a href="https://github.com/settings/personal-access-tokens/new?name=Scrabble%20sync&amp;target_name=SimpleJoysAbode&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">Creează token</a></div><button id="cloud-connect" class="finalbtn">Conectează și sincronizează</button></div><div id="cloud-connected" hidden><div class="dialogbuttons"><button id="cloud-sync" class="finalbtn">Sincronizează acum</button><button id="cloud-disconnect">Deconectează</button></div><p id="cloud-confirmed" class="cloud-note" aria-live="polite"></p><a id="cloud-repo-link" target="_blank" rel="noopener noreferrer">Verifică fișierele în GitHub</a><h3>Partide disponibile pe alte dispozitive</h3><div id="cloud-games"></div><p class="cloud-note">Istoricul arhivat se sincronizează automat. Pentru a continua o partidă de pe alt dispozitiv, alege Preia jocul. Nu se înlocuiește automat partida curentă.</p></div><button id="cloud-close" class="cloud-close">Închide</button></dialog><dialog id="backup-dialog"><h2>Jocuri salvate</h2><p>Jocurile sunt salvate pe acest dispozitiv. Salvează și o copie în Fișiere / iCloud Drive pentru protecție dacă datele browserului sunt șterse.</p><p id="persistence" aria-live="polite">Se verifică stocarea...</p><div class="backup-actions"><button id="persist">Protejează stocarea</button><button id="test-sound">Testează alarma</button></div><div id="archived-games"></div><div class="backup-actions"><button id="backup-export" class="finalbtn">Salvează în Fișiere</button><label class="import-label">Importă copie<input id="backup-import" type="file" accept=".json,application/json"></label><button id="backup-close">Închide</button></div></dialog>
+<dialog id="choose-dialog"><h2>Alege jucătorii</h2><p>Selectează 2–4 persoane. Punctajele celor ascunși nu se șterg.</p><div id="player-choices"></div><div class="dialogbuttons"><button id="choose-cancel">Anulează</button><button id="choose-save" class="finalbtn">Confirmă</button></div></dialog><dialog id="history-dialog"><div class="history-top"><h2>Istoric partide</h2><button id="history-refresh" type="button">↻ GitHub</button></div><p id="history-count"></p><p id="history-sync-status" role="status" class="history-sync-status"></p><div id="history-list"></div><div class="dialogbuttons"><button id="history-export">Salvează copie în Fișiere</button><button id="history-close" class="finalbtn">Închide</button></div></dialog><dialog id="cloud-dialog"><h2>Sincronizare GitHub</h2><p>Salvează partidele într-un repository privat și accesează-le de pe iPad, iPhone sau calculator. Copiile locale rămân intacte.</p><div id="cloud-status" role="status" class="cloud-status">Neconectat. Jocurile sunt salvate local.</div><div id="cloud-config" class="cloud-config"><label for="cloud-repo">Repository privat</label><input id="cloud-repo" value="SimpleJoysAbode/scrabble-data" autocomplete="off" autocapitalize="none" spellcheck="false"><label for="cloud-device">Numele dispozitivului</label><input id="cloud-device" maxlength="40" placeholder="iPad, iPhone, PC"><label for="cloud-token">Token GitHub fine-grained</label><input id="cloud-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…"><p class="cloud-note">Tokenul trebuie să aibă acces numai la acest repository: Contents — Read and write. Nu este trimis în repository și nu apare în codul public. Îl poți memora criptat în browserul acestui dispozitiv.</p><label class="cloud-remember"><input id="cloud-remember" type="checkbox" checked> <span>Ține-mă conectat pe acest dispozitiv</span></label><p id="cloud-remember-status" class="cloud-note"></p><button id="cloud-forget" type="button" hidden>Șterge tokenul memorat</button><div class="cloud-links"><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Creează repository privat</a><a href="https://github.com/settings/personal-access-tokens/new?name=Scrabble%20sync&amp;target_name=SimpleJoysAbode&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">Creează token</a></div><button id="cloud-connect" class="finalbtn">Conectează și sincronizează</button></div><div id="cloud-connected" hidden><div class="dialogbuttons"><button id="cloud-sync" class="finalbtn">Sincronizează acum</button><button id="cloud-disconnect">Deconectează</button></div><p id="cloud-confirmed" class="cloud-note" aria-live="polite"></p><a id="cloud-repo-link" target="_blank" rel="noopener noreferrer">Verifică fișierele în GitHub</a><h3>Partide disponibile pe alte dispozitive</h3><div id="cloud-games"></div><p class="cloud-note">Toate partidele, finalizate sau în desfășurare, sunt vizibile în Istoric. Poți continua o partidă de pe alt dispozitiv fără să înlocuiești automat jocul actual.</p></div><button id="cloud-close" class="cloud-close">Închide</button></dialog><dialog id="backup-dialog"><h2>Jocuri salvate</h2><p>Jocurile sunt salvate pe acest dispozitiv. Salvează și o copie în Fișiere / iCloud Drive pentru protecție dacă datele browserului sunt șterse.</p><p id="persistence" aria-live="polite">Se verifică stocarea...</p><div class="backup-actions"><button id="persist">Protejează stocarea</button><button id="test-sound">Testează alarma</button></div><div id="archived-games"></div><div class="backup-actions"><button id="backup-export" class="finalbtn">Salvează în Fișiere</button><label class="import-label">Importă copie<input id="backup-import" type="file" accept=".json,application/json"></label><button id="backup-close">Închide</button></div></dialog>
 <script>
 "use strict";
 (()=>{
@@ -475,7 +479,7 @@ $("sound").onclick=()=>{g.sound=!g.sound;if(g.sound)soundReady();save();render()
 $("undo").onclick=()=>{const h=g.undo.pop();if(h&&Number.isInteger(h.i)&&h.i>=0&&h.i<4&&Number.isInteger(h.index)&&h.index>=0&&h.index<g.rows[h.i].length){g.rows[h.i].splice(h.index,1);g.undo=g.undo.map(x=>x.i===h.i&&x.index>h.index?{...x,index:x.index-1}:x);renderRows(h.i);}save();render();};
 function rankFor(s){
  const ids=validPlayers(s.activePlayers)?s.activePlayers:[0,1,2,3];
- const ranked=ids.map(i=>({i,name:s.names[i],score:total(s.rows[i])})).sort((a,b)=>b.score-a.score||a.i-b.i);
+ const ranked=ids.map(i=>({i,name:s.names[i],score:total(s.rows[i])})).sort((a,b)=>b.score-a.score||String(a.name).localeCompare(String(b.name),"ro",{sensitivity:"base"})||a.i-b.i);
  let place=1;return ranked.map((r,j)=>{if(j>0&&r.score!==ranked[j-1].score)place=j+1;return {...r,place};});
 }
 function rank(){return rankFor(g);}
@@ -486,27 +490,94 @@ function renderPlayerRanks(){
  for(let i=0;i<4;i++){const p=panels[i],r=ranked.find(x=>x.i===i);const leader=!!r&&r.place===1&&ranked.filter(x=>x.place===1).length===1;p.medal.textContent=r?medalFor(r.place):"";p.position.textContent=r?"Locul "+r.place:"";p.handle.dataset.rank=r?String(r.place):"";p.section.classList.toggle("rank-leader",leader);p.handle.setAttribute("aria-label",r?name(i)+", locul "+r.place+" în clasament, poziția "+(g.activePlayers.indexOf(i)+1)+" în ordinea de joc. Ține apăsat și trage pentru a muta cardul.":"Mută cardul");}
 }
 function dateText(value){return Number.isFinite(value)&&value>0?new Date(value).toLocaleString("ro-RO",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Dată neînregistrată";}
+
+function historyResultKey(s){
+ const ids=validPlayers(s.activePlayers)?s.activePlayers.slice().sort((a,b)=>a-b):[0,1,2,3];
+ return JSON.stringify([s.gameId||null,s.names,s.rows,s.drafts||["","","",""],ids]);
+}
+function buildHistoryItems(current,archives,remote){
+ const records=new Map(),localKey=historyResultKey(current);
+ function add(s,kind,source,at,isLocal){
+  if(!validGame(s)||!hasGame(s))return;
+  const key=historyResultKey(s),existing=records.get(key);
+  const ts=Number(kind==="finished"?(s.archivedAt||s.updatedAt||at):(s.updatedAt||at))||0;
+  const strength={finished:3,current:2,recoverable:1}[kind];
+  if(existing){
+   if(strength>existing.strength||(strength===existing.strength&&ts>existing.at)){existing.game=s;existing.kind=kind;existing.at=ts;existing.strength=strength;}
+   if(source)existing.sources.add(source);
+   existing.local=existing.local||isLocal;return;
+  }
+  records.set(key,{key,game:s,kind,at:ts,strength,sources:new Set(source?[source]:[]),local:!!isLocal,isCurrent:key===localKey});
+ }
+ for(const s of archives)add(s,"finished","",s.archivedAt,true);
+ add(current,"current","",current.updatedAt,true);
+ for(const data of remote){
+  if(!validCloudFile(data))continue;
+  const source=String(data.label||"Dispozitiv").slice(0,40);
+  for(const s of data.archives)add(s,"finished",source,data.savedAt,false);
+  add(data.current,"current",source,data.savedAt,false);
+  for(const s of data.recoverable||[])add(s,"recoverable",source,data.savedAt,false);
+ }
+ const entries=[...records.values()];
+ const versions=new Map();for(const e of entries){const id=e.game.gameId;if(id)versions.set(id,(versions.get(id)||0)+1);}
+ return entries.map(e=>({...e,sources:[...e.sources].sort((a,b)=>a.localeCompare(b,"ro")),alternate:!!e.game.gameId&&versions.get(e.game.gameId)>1})).sort((a,b)=>b.at-a.at||b.strength-a.strength);
+}
+function resumeHistoryGame(s){
+ if(!isCurrentRevision()){window.alert("Exportă partida și reîncarcă pagina înainte de recuperare.");return;}
+ if(!window.confirm("Preiei această partidă? Jocul actual, dacă există, va fi arhivat înainte."))return;
+ if(!archiveCurrent()){window.alert("Nu am putut arhiva partida actuală. Salvează o copie în Fișiere.");return;}
+ installGame(s);$("history-dialog").close();scheduleCloud();
+}
+function historySyncStatus(){
+ const el=$("history-sync-status");
+ if(cloud.busy){el.textContent="Se verifică partidele de pe GitHub…";return;}
+ if(cloud.connected&&cloud.lastAt){el.textContent="Ultima verificare GitHub: "+dateText(cloud.lastAt)+(cloud.dirty?" · Modificări în așteptare":"");return;}
+ if(cloud.connected){el.textContent="GitHub conectat · Se așteaptă verificarea.";return;}
+ el.textContent="Se afișează copiile locale și cele GitHub descărcate anterior. Conectează-te pentru actualizare.";
+}
 function renderHistory(){
- const list=$("history-list");list.replaceChildren();const games=archiveList().games;
- $("history-count").textContent=games.length===1?"1 partidă salvată":games.length+" partide salvate";
- if(!games.length){const empty=document.createElement("p");empty.className="history-empty";empty.textContent="Nicio partidă arhivată încă. Apasă Final sau Joc nou pentru a salva rezultatele partidei actuale.";list.append(empty);return;}
- games.forEach((s,j)=>{
-  const ranked=rankFor(s),leaders=ranked.filter(x=>x.place===1);
+ const list=$("history-list");list.replaceChildren();
+ const games=buildHistoryItems(g,archiveList().games,historyRemoteData());
+ const complete=games.filter(e=>e.kind==="finished").length,others=games.length-complete;
+ $("history-count").textContent=complete+" finalizate · "+others+" în desfășurare / copii";
+ historySyncStatus();
+ if(!games.length){const empty=document.createElement("p");empty.className="history-empty";empty.textContent="Nicio partidă disponibilă. Partidele sincronizate vor apărea aici, inclusiv cele începute în alte browsere.";list.append(empty);return;}
+ games.forEach(e=>{
+  const s=e.game,ranked=rankFor(s),leaders=ranked.filter(x=>x.place===1);
   const article=document.createElement("article");article.className="history-game";
-  const heading=document.createElement("div");heading.className="history-heading";const h=document.createElement("strong"),d=document.createElement("span");h.textContent="Partidă · "+dateText(s.archivedAt||s.updatedAt);d.textContent=ranked.length+" jucători";heading.append(h,d);article.append(heading);
-  const dates=document.createElement("p");dates.className="history-dates";dates.textContent=s.startedAt?"Începută: "+dateText(s.startedAt)+" · Salvată: "+dateText(s.archivedAt||s.updatedAt):"Data salvării: "+dateText(s.archivedAt||s.updatedAt);article.append(dates);
-  const winner=document.createElement("div");winner.className="history-winner";winner.textContent=(leaders.length===1?"🏆 Câștigător: ":"🥇 Egalitate: ")+leaders.map(x=>x.name).join(", ");article.append(winner);
+  const heading=document.createElement("div");heading.className="history-heading";const h=document.createElement("strong"),d=document.createElement("span");
+  h.textContent=dateText(e.at);d.textContent=ranked.length+" jucători";heading.append(h,d);article.append(heading);
+  const labels=document.createElement("div");labels.className="history-labels";
+  const label=document.createElement("span");label.className="history-state "+(e.kind==="finished"?"finished":"ongoing");
+  label.textContent=e.kind==="finished"?"Finalizată":e.kind==="recoverable"?"Copie recuperabilă":"În desfășurare";labels.append(label);
+  if(e.isCurrent){const c=document.createElement("span");c.className="history-state";c.textContent="Partida de pe acest ecran";labels.append(c);}
+  if(e.alternate){const c=document.createElement("span");c.className="history-state";c.textContent="Versiune a aceleiași partide";labels.append(c);}
+  article.append(labels);
+  const source=document.createElement("p");source.className="history-origin";
+  source.textContent=e.sources.length?"☁ GitHub · "+e.sources.join(", ")+(e.local?" · Copie locală":""):"Pe acest dispozitiv · Nesincronizată sau neconfirmată";
+  article.append(source);
+  const dates=document.createElement("p");dates.className="history-dates";dates.textContent=(s.startedAt?"Începută: "+dateText(s.startedAt)+" · ":"")+(e.kind==="finished"?"Salvată: ":"Actualizată: ")+dateText(e.at);article.append(dates);
+  const winner=document.createElement("div");winner.className="history-winner";winner.textContent=(leaders.length===1?(e.kind==="finished"?"🏆 Câștigător: ":"🥇 Lider: "):"🥇 Egalitate: ")+leaders.map(x=>x.name).join(", ");article.append(winner);
   const rows=document.createElement("div");rows.className="history-results";
   ranked.forEach(r=>{const row=document.createElement("div");row.className="history-result";row.dataset.rank=String(r.place);const place=document.createElement("span"),person=document.createElement("span"),score=document.createElement("strong");place.textContent=placeText(r.place);person.textContent=r.name;score.textContent=r.score+" pct.";row.append(place,person,score);rows.append(row);});article.append(rows);
   const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Punctaje pe ture";details.append(summary);
   const hidden=[0,1,2,3].filter(i=>!ranked.some(x=>x.i===i)&&s.rows[i].length);
   for(const i of [...ranked.map(x=>x.i),...hidden]){const p=document.createElement("p");p.textContent=s.names[i]+(hidden.includes(i)?" (ascuns)":"")+": "+(s.rows[i].length?s.rows[i].map(n=>n<0?String(n):"+"+n).join(" · "):"—")+" = "+total(s.rows[i]);details.append(p);}
   if(Array.isArray(s.drafts)&&s.drafts.some(v=>String(v).trim())){const p=document.createElement("p");p.textContent="Puncte neconfirmate: "+s.drafts.map((v,i)=>String(v).trim()?s.names[i]+": "+v:"").filter(Boolean).join(" · ");details.append(p);}
-  article.append(details);list.append(article);
+  article.append(details);
+  if(!e.isCurrent&&e.kind!=="finished"){const btn=document.createElement("button");btn.className="history-resume finalbtn";btn.textContent="Preia și continuă partida";btn.onclick=()=>resumeHistoryGame(s);article.append(btn);}
+  list.append(article);
  });
 }
+async function refreshHistory(){
+ if(!cloud.connected){$("history-dialog").close();cloudUI();renderCloudGames();$("cloud-dialog").showModal();return;}
+ if(cloud.busy){historySyncStatus();return;}
+ const pending=syncCloud();historySyncStatus();await pending;if($("history-dialog").open)renderHistory();
+}
+
 function pendingScores(){return g.activePlayers.some(i=>String(g.drafts[i]||"").trim());}
-$("history-open").onclick=()=>{renderHistory();$("history-dialog").showModal();};
+$("history-open").onclick=()=>{renderHistory();$("history-dialog").showModal();if(cloud.connected)refreshHistory();};
+$("history-refresh").onclick=refreshHistory;
 $("history-close").onclick=()=>$("history-dialog").close();
 $("history-export").onclick=exportGame;
 
@@ -526,8 +597,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();if
 $("backup-open").onclick=()=>{renderArchives();$("backup-dialog").showModal();};$("persist").onclick=requestPersistence;$("test-sound").onclick=testSound;$("backup-close").onclick=()=>$("backup-dialog").close();$("backup-export").onclick=exportGame;$("backup-import").onchange=async e=>{await importGame(e.target.files[0]);e.target.value="";};
 
 /* Private GitHub backup. Credentials are opt-in, local-only, encrypted in IndexedDB. */
-const CLOUD_ID=KEY+"-cloud-device",CLOUD_PREF=KEY+"-cloud-pref",CLOUD_DIR="scrabble-sync",CLOUD_CREDENTIAL=KEY+"-cloud-credential-v1",CLOUD_KEY=KEY+"-cloud-cryptokey-v1";
+const CLOUD_ID=KEY+"-cloud-device",CLOUD_PREF=KEY+"-cloud-pref",CLOUD_DIR="scrabble-sync",CLOUD_HISTORY=KEY+"-cloud-history-cache-v1",CLOUD_CREDENTIAL=KEY+"-cloud-credential-v1",CLOUD_KEY=KEY+"-cloud-cryptokey-v1";
 const safePref=read(CLOUD_PREF)||{};
+let remoteHistoryCache=read(CLOUD_HISTORY);
 let deviceId=read(CLOUD_ID);
 if(typeof deviceId!=="string"||!/^[a-zA-Z0-9-]{16,80}$/.test(deviceId)){deviceId=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)+"-"+Math.random().toString(36).slice(2);write(CLOUD_ID,deviceId);}
 let cloud={token:"",repo:"",branch:"",label:"",connected:false,busy:false,timer:null,poll:null,dirty:false,merging:false,epoch:0,lastAt:0,files:new Map(),verified:false,remembered:false,gameCount:0,pointCount:0};
@@ -602,6 +674,25 @@ function decodeCloud(value){const raw=atob(value.replace(/\s/g,""));return JSON.
 function gameFingerprint(s){return JSON.stringify([s.gameId,s.names,s.rows,s.drafts||[],s.activePlayers||[],s.playerOrder||[],s.startedAt||null]);}
 function cloudArchiveFingerprint(games){return JSON.stringify(games.map(s=>[gameFingerprint(s),s.archivedAt||null]));}
 function validCloudFile(s){return !!(s&&s.format==="scrabble-cloud-v1"&&typeof s.deviceId==="string"&&validGame(s.current)&&Array.isArray(s.archives)&&s.archives.every(validGame)&&(!s.recoverable||Array.isArray(s.recoverable)&&s.recoverable.every(validGame)));}
+
+function validHistoryCache(c){return !!(c&&typeof c.repo==="string"&&Array.isArray(c.files)&&c.files.every(f=>f&&typeof f.sha==="string"&&validCloudFile(f.data)));}
+function historyRemoteData(){
+ const selected=cloud.repo||safePref.repo||"";
+ if(cloud.connected&&cloud.files.size)return [...cloud.files.values()].map(f=>f.data);
+ return validHistoryCache(remoteHistoryCache)&&remoteHistoryCache.repo.toLowerCase()===selected.toLowerCase()?remoteHistoryCache.files.map(f=>f.data):[];
+}
+function cacheRemoteHistory(){
+ if(!cloud.connected||!cloud.repo)return;
+ const files=[...cloud.files.values()].map(f=>({sha:f.sha,data:f.data})).filter(f=>typeof f.sha==="string"&&validCloudFile(f.data));
+ const next={repo:cloud.repo,savedAt:Date.now(),files};
+ // Store only game documents; never credentials or connection secrets.
+ if(validHistoryCache(remoteHistoryCache)&&remoteHistoryCache.repo===next.repo&&JSON.stringify(remoteHistoryCache.files.map(f=>f.sha).sort())===JSON.stringify(files.map(f=>f.sha).sort()))return;
+ remoteHistoryCache=next;write(CLOUD_HISTORY,next);queueBackup(CLOUD_HISTORY,next);
+}
+async function restoreRemoteHistory(){
+ const backup=await dbRead(CLOUD_HISTORY);
+ if(validHistoryCache(backup)&&(!validHistoryCache(remoteHistoryCache)||Number(backup.savedAt)>Number(remoteHistoryCache.savedAt)))remoteHistoryCache=backup;
+}
 function combineRecoverable(older,current,archives){
  const map=new Map();
  function keep(s){if(!validGame(s)||!hasGame(s)||gameFingerprint(s)===gameFingerprint(current)||archives.some(a=>gameFingerprint(a)===gameFingerprint(s)))return;map.set(gameFingerprint(s),s);}
@@ -651,7 +742,7 @@ async function loadCloudFiles(){
   if(!validCloudFile(data))throw Error("O copie cloud are format invalid.");
   found.set(item.name,{sha:entry.sha,data});
  }
- cloud.files=found;
+ cloud.files=found;cacheRemoteHistory();
 }
 function importCloudArchives(){
  const local=archiveList(),remote={games:[]};
@@ -715,11 +806,11 @@ async function syncCloud(){
    cloudMessage(cloud.dirty?"Copia anterioară a fost confirmată. Se încarcă modificările noi...":counts.totalGames?
     "Verificat pe GitHub la "+at+" · "+counts.archived+" partide în istoric"+(counts.current?" + partida curentă ("+counts.pointCount+" punctaje)":"")+". Copia a fost citită înapoi cu succes.":
     "Conectare verificată la "+at+". Fișierul dispozitivului există pe GitHub, dar conține 0 partide: această instanță nu are punctaje sau istoric de încărcat. Verifică Istoric / Copii / Jocuri.");
-   renderCloudGames();break;
+   cacheRemoteHistory();renderCloudGames();if($("history-dialog").open)renderHistory();break;
   }
   if(!success)throw Error("Nu s-a putut confirma copia după trei încercări.");
  }catch(e){if(epoch===cloud.epoch){cloud.dirty=true;cloudMessage("Nesincronizat: "+(e.message||"eroare de rețea")+". Copiile locale rămân.");}}
- finally{if(epoch===cloud.epoch){cloud.busy=false;cloudUI();if(success&&cloud.dirty)scheduleCloud();}}
+ finally{if(epoch===cloud.epoch){cloud.busy=false;cloudUI();if($("history-dialog").open)historySyncStatus();if(success&&cloud.dirty)scheduleCloud();}}
  return success;
 }
 
@@ -768,7 +859,7 @@ async function boot(){
  db=await openDB();
  if(db){
   db.onversionchange=()=>{db.close();db=null;dbOK=false;reportStorage();};
-  const [backup,archives]=await Promise.all([dbRead("current"),dbRead("archives")]);
+  const [backup,archives]=await Promise.all([dbRead("current"),dbRead("archives")]);await restoreRemoteHistory();
   const local=newest(read(KEY),read(BACKUP)),best=newest(local,backup);
   if(best)g=normalize(best);
   archiveCache=mergeArchives(archiveList(),archives);
