@@ -217,17 +217,18 @@ h1{font-size:clamp(18px,4.7vw,30px);white-space:nowrap;line-height:1.1;letter-sp
 @media(min-width:650px){.shared-timer{gap:20px;padding:14px 18px}.shared-actions button{font-size:14px}.shared-start{font-size:22px!important}.turn-choices button{font-size:13px}}
 @media(max-width:600px){.shared-timer{grid-template-columns:minmax(0,1fr) minmax(108px,.75fr);gap:8px;padding:10px}.shared-actions{grid-column:1/-1;grid-template-columns:1.4fr 1fr 1fr;gap:5px}.shared-start{grid-column:auto;min-height:44px!important;font-size:16px!important}.shared-actions button{font-size:12px}.turn-name{font-size:18px}.shared-clock{font-size:43px}.turn-choices button{min-height:30px;font-size:11px;padding:4px 6px}.select-turn{font-size:10px}}
 @media(orientation:landscape) and (max-height:500px){.shared-timer{grid-template-columns:minmax(0,1fr) minmax(115px,.8fr) minmax(155px,1fr);padding:6px 10px;gap:10px;margin-bottom:6px}.shared-actions{grid-column:auto;grid-template-columns:1fr 1fr}.shared-start{grid-column:1/-1;min-height:39px!important;font-size:16px!important}.shared-actions button{min-height:30px;font-size:11px}.shared-clock{font-size:46px}.turn-name{font-size:19px;margin:2px 0 4px}.turn-choices button{min-height:27px;font-size:11px}.player{grid-template-rows:var(--rank-h) var(--name-h) 28px 16px var(--total-h) var(--add-h) 16px minmax(0,1fr)}.select-turn{min-height:28px;height:28px}}
+
+.game-saved-notice{margin:0 0 9px;padding:10px 12px;border:1px solid #b9d6bf;border-radius:9px;background:#e8f4e9;color:#245b46;text-align:center;font-size:13px;font-weight:750;line-height:1.35}.game-saved-notice[hidden]{display:none}
 </style>
 </head>
 <body><main>
 <header><div class="brand"><img src="./icon.svg" width="48" height="48" alt=""><div><h1>SCRABBLE</h1><span>SCOR &amp; TIMP</span></div></div><div class="tools"><button id="sound" aria-label="Activează sau dezactivează sunetul">Sunet ON</button><button id="history-open">Istoric</button><button id="final" class="finalbtn">Încheie jocul</button><button id="reset">Joc nou</button></div></header>
 <section class="shared-timer" id="shared-timer" aria-label="Cronometru comun"><div class="turn-info"><div class="turn-label">LA RÂND</div><div id="turn-name" class="turn-name"></div><div id="turn-choices" class="turn-choices" aria-label="Alege jucătorul la rând"></div></div><div class="shared-clock-wrap"><div id="shared-clock" class="shared-clock">01:00</div><div class="shared-progress"><div id="shared-bar"></div></div><div id="status" class="shared-status" aria-live="polite">Pregătit</div></div><div class="shared-actions"><button id="shared-start" class="shared-start">START</button><button id="shared-reset">↻ 60 s</button><button id="shared-next">Următorul →</button></div></section>
-<div class="countbar"><span>Jucători</span><div class="counts" aria-label="Număr jucători"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="choose-players">Alege jucătorii</button></div><div class="order-caption"><span>Ordinea de joc · locul actual pe fiecare card</span><span>Ține apăsat și trage ↔</span></div><div class="players" id="players"></div><div id="order-announcement" class="sr-only" aria-live="polite"></div>
+<div id="game-saved-notice" class="game-saved-notice" role="status" hidden></div><div class="countbar"><span>Jucători</span><div class="counts" aria-label="Număr jucători"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="choose-players">Alege jucătorii</button></div><div class="order-caption"><span>Ordinea de joc · locul actual pe fiecare card</span><span>Ține apăsat și trage ↔</span></div><div class="players" id="players"></div><div id="order-announcement" class="sr-only" aria-live="polite"></div>
 <div class="bottom"><span id="saved" role="status">Salvare automată</span><button id="cloud-open" class="cloud-button">☁ GitHub</button><button id="backup-open">Copii / Jocuri</button><button id="undo">Anulează ultima adăugare</button></div>
 <p class="hint">Atinge numele ca să îl schimbi. Cronometrul comun pornește la START, se oprește la PAUZĂ și continuă de unde a rămas. Următorul selectează următorul jucător și pregătește 60 de secunde. Jucătorii ascunși își păstrează punctele. Scrie punctele și apasă + pentru adunare sau − pentru scădere. Poți modifica fiecare punctaj din listă; totalul se recalculează automat. Ține apăsat pe mânerul deasupra numelui și trage cardul pentru a schimba ordinea.</p>
 </main>
 <div class="notice" id="notice" hidden role="alert"><div><strong>TIMP EXPIRAT!</strong><span id="notice-name"></span></div></div>
-<dialog id="result"><h2>Clasament final</h2><div class="winner" id="winner"></div><div id="ranking"></div><div class="sum" id="sum"></div><div class="dialogbuttons"><button id="close-result">Înapoi la tabel</button><button id="new-from-result" class="finalbtn">Joc nou</button><button id="reopen-result" class="result-reopen">Redeschide partida</button></div></dialog>
 <dialog id="confirm"><h2>Joc nou?</h2><p>Rezultatele și data partidei actuale vor fi salvate în Istoric înainte de resetare. Numele și ordinea jucătorilor rămân.</p><div class="dialogbuttons"><button id="cancel">Anulează</button><button id="yes" class="finalbtn">Arhivează și începe</button></div></dialog>
 <dialog id="choose-dialog"><h2>Alege jucătorii</h2><p>Selectează 2–4 persoane. Punctajele celor ascunși nu se șterg.</p><div id="player-choices"></div><div class="dialogbuttons"><button id="choose-cancel">Anulează</button><button id="choose-save" class="finalbtn">Confirmă</button></div></dialog><dialog id="history-dialog"><div class="history-top"><h2>Istoric partide</h2><button id="history-refresh" type="button">↻ GitHub</button></div><p id="history-count"></p><p id="history-sync-status" role="status" class="history-sync-status"></p><div id="history-list"></div><div class="dialogbuttons"><button id="history-export">Salvează copie în Fișiere</button><button id="history-close" class="finalbtn">Închide</button></div></dialog><dialog id="cloud-dialog"><h2>Sincronizare GitHub</h2><p>Salvează partidele într-un repository privat și accesează-le de pe iPad, iPhone sau calculator. Copiile locale rămân intacte.</p><div id="cloud-status" role="status" class="cloud-status">Neconectat. Jocurile sunt salvate local.</div><div id="cloud-config" class="cloud-config"><label for="cloud-repo">Repository privat</label><input id="cloud-repo" value="SimpleJoysAbode/scrabble-data" autocomplete="off" autocapitalize="none" spellcheck="false"><label for="cloud-device">Numele dispozitivului</label><input id="cloud-device" maxlength="40" placeholder="iPad, iPhone, PC"><label for="cloud-token">Token GitHub fine-grained</label><input id="cloud-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…"><p class="cloud-note">Tokenul trebuie să aibă acces numai la acest repository: Contents — Read and write. Nu este trimis în repository și nu apare în codul public. Îl poți memora criptat în browserul acestui dispozitiv.</p><label class="cloud-remember"><input id="cloud-remember" type="checkbox" checked> <span>Ține-mă conectat pe acest dispozitiv</span></label><p id="cloud-remember-status" class="cloud-note"></p><button id="cloud-forget" type="button" hidden>Șterge tokenul memorat</button><div class="cloud-links"><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Creează repository privat</a><a href="https://github.com/settings/personal-access-tokens/new?name=Scrabble%20sync&amp;target_name=SimpleJoysAbode&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">Creează token</a></div><button id="cloud-connect" class="finalbtn">Conectează și sincronizează</button></div><div id="cloud-connected" hidden><div class="dialogbuttons"><button id="cloud-sync" class="finalbtn">Sincronizează acum</button><button id="cloud-disconnect">Deconectează</button></div><p id="cloud-confirmed" class="cloud-note" aria-live="polite"></p><a id="cloud-repo-link" target="_blank" rel="noopener noreferrer">Verifică fișierele în GitHub</a><h3>Partide disponibile pe alte dispozitive</h3><div id="cloud-games"></div><p class="cloud-note">Toate partidele, finalizate sau în desfășurare, sunt vizibile în Istoric. Poți continua o partidă de pe alt dispozitiv fără să înlocuiești automat jocul actual.</p></div><button id="cloud-close" class="cloud-close">Închide</button></dialog><dialog id="backup-dialog"><h2>Jocuri salvate</h2><p>Jocurile sunt salvate pe acest dispozitiv. Salvează și o copie în Fișiere / iCloud Drive pentru protecție dacă datele browserului sunt șterse.</p><p id="persistence" aria-live="polite">Se verifică stocarea...</p><div class="backup-actions"><button id="persist">Protejează stocarea</button><button id="test-sound">Testează alarma</button></div><div id="archived-games"></div><div class="backup-actions"><button id="backup-export" class="finalbtn">Salvează în Fișiere</button><label class="import-label">Importă copie<input id="backup-import" type="file" accept=".json,application/json"></label><button id="backup-close">Închide</button></div></dialog>
 <script>
@@ -504,7 +505,7 @@ function render(){
   for(const f of p.entries.querySelectorAll("input,button"))f.disabled=locked;
   p.total.textContent=total(g.rows[i]);p.total.classList.toggle("wide",String(total(g.rows[i])).length>4);if(document.activeElement!==p.name)p.name.value=name(i);
  }
- $("final").textContent=locked?"Redeschide jocul":"Încheie jocul";
+ $("final").textContent="Încheie jocul";
  $("sound").textContent="Sunet "+(g.sound?"ON":"OFF");$("undo").disabled=locked||!g.undo.length;renderPlayerRanks();renderSharedTimer();
 }
 
@@ -648,24 +649,37 @@ $("history-refresh").onclick=refreshHistory;
 $("history-close").onclick=()=>$("history-dialog").close();
 $("history-export").onclick=exportGame;
 
-function showFinal(){
- if(g.finishedAt){reopenCurrent();return;}
- if(g.running>=0)stop();
- if(pendingScores()){window.alert("Confirmă punctele introduse cu + sau − înainte de a salva rezultatul.");return;}
- if(!isCurrentRevision()){window.alert("Altă filă a modificat jocul. Exportă o copie înainte de a continua.");return;}
- if(!hasGame(g)){window.alert("Începe partida sau introdu punctaje înainte de încheiere.");return;}
- const previousFinished=g.finishedAt;g.finishedAt=Date.now();
- if(!archiveCurrent()){g.finishedAt=previousFinished;window.alert("Rezultatul nu a putut fi arhivat. Salvează o copie în Fișiere.");return;}
- g.running=-1;g.last=-1;g.deadline=0;g.remaining=DURATION;g.expired=false;clearTimeout(noticeTimeout);$("notice").hidden=true;release();save();render();
- const ranked=rank(),top=ranked.filter(x=>x.score===ranked[0].score);$("winner").textContent=top.length===1?"🏆 Câștigător: "+name(top[0].i):"🥇 Egalitate: "+top.map(x=>name(x.i)).join(", ");
- $("ranking").replaceChildren();let place=1;ranked.forEach((r,j)=>{if(j>0&&r.score!==ranked[j-1].score)place=j+1;const row=document.createElement("div");row.className="rank";row.dataset.rank=String(place);for(const [tag,txt] of [["span",placeText(place)],["span",name(r.i)],["b",r.score+" pct."]]){const e=document.createElement(tag);e.textContent=txt;row.append(e);}$("ranking").append(row);});$("sum").textContent="Total general: "+ranked.reduce((n,r)=>n+r.score,0)+" pct.";$("result").showModal();
+
+let savedNoticeTimeout=null;
+function showSavedNotice(played){
+ const el=$("game-saved-notice");clearTimeout(savedNoticeTimeout);
+ el.textContent=played?"Partida anterioară a fost salvată în Istoric. Joc nou pregătit.":"Joc nou pregătit.";
+ el.hidden=false;savedNoticeTimeout=setTimeout(()=>{el.hidden=true;},4500);
 }
-function reopenCurrent(){if(!g.finishedAt)return;if(!window.confirm("Redeschizi partida cu punctajele actuale? Rezultatul final rămâne în istoric."))return;if(!archiveCurrent())return;if(installGame(g,true)&&$("result").open)$("result").close();}
-$("final").onclick=showFinal;$("reopen-result").onclick=reopenCurrent;
-$("close-result").onclick=()=>$("result").close();
-function askReset(fromResult){if(pendingScores()){window.alert("Confirmă punctele introduse cu + sau − înainte de a începe un joc nou.");return;}if(g.running>=0)stop();confirmFromResult=fromResult;if(fromResult)$("result").close();$("confirm").showModal();}
-$("reset").onclick=()=>askReset(false);$("new-from-result").onclick=()=>askReset(true);$("cancel").onclick=()=>$("confirm").close();$("confirm").addEventListener("close",()=>{if(confirmFromResult){confirmFromResult=false;$("result").showModal();}});
-$("yes").onclick=()=>{if(!isCurrentRevision()){window.alert("Salvează o copie și reîncarcă pagina înainte de joc nou.");return;}if(!archiveCurrent()){window.alert("Jocul nu a putut fi arhivat. Nu am resetat punctele. Exportă o copie de rezervă.");return;}confirmFromResult=false;const names=g.names.map((n,i)=>name(i)),sound=g.sound,revision=g.revision;const selected=g.activePlayers.slice(),order=g.playerOrder.slice(),previous=g;g=initial(names,sound);g.activePlayers=selected;g.playerOrder=order;g.turnPlayer=selected[0];g.revision=revision;if(!save()){g=previous;save();window.alert("Jocul nu a fost resetat. Verifică spațiul de stocare sau salvează o copie.");return;}clearTimeout(noticeTimeout);$("notice").hidden=true;release();panels.forEach((p,i)=>{p.name.value=name(i);p.points.value="";renderRows(i);});$("confirm").close();render();};
+function freshGameFrom(previous){
+ const next=initial(previous.names,previous.sound);
+ next.activePlayers=previous.activePlayers.slice();next.playerOrder=previous.playerOrder.slice();
+ next.turnPlayer=next.activePlayers[0];next.revision=previous.revision;return next;
+}
+function startFreshGame(quiet=false){
+ if(!isCurrentRevision()){if(!quiet)window.alert("Altă filă a modificat partida. Salvează o copie înainte de reîncărcare.");return false;}
+ if(pendingScores()){if(!quiet)window.alert("Confirmă punctele introduse cu + sau − înainte de încheiere.");return false;}
+ if(g.running>=0)stop();
+ if(!isCurrentRevision())return false;
+ const previous=g,played=hasGame(previous);
+ // Archive first. Never clear the scorecard if the archive write fails.
+ if(!archiveCurrent("finished")){if(!quiet)window.alert("Partida nu a putut fi arhivată. Punctajele au rămas intacte. Salvează o copie în Fișiere.");return false;}
+ g=freshGameFrom(previous);
+ if(!save()){g=previous;if(!quiet)window.alert("Nu am putut salva partida nouă. Tabela anterioară a rămas intactă, iar rezultatul este în Istoric.");return false;}
+ clearTimeout(noticeTimeout);$("notice").hidden=true;release();
+ panels.forEach((p,i)=>{p.name.value=name(i);p.points.value="";renderRows(i);});render();
+ showSavedNotice(played);return true;
+}
+$("final").onclick=()=>{if(!hasGame(g)){window.alert("Nu există încă o partidă de încheiat.");return;}startFreshGame();};
+$("reset").onclick=()=>{if(pendingScores()){window.alert("Confirmă punctele introduse cu + sau − înainte de a începe un joc nou.");return;}$("confirm").showModal();};
+$("cancel").onclick=()=>$("confirm").close();
+$("yes").onclick=()=>{if(startFreshGame())$("confirm").close();};
+
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();if(g.running>=0)awake();}});
 $("backup-open").onclick=()=>{renderArchives();$("backup-dialog").showModal();};$("persist").onclick=requestPersistence;$("test-sound").onclick=testSound;$("backup-close").onclick=()=>$("backup-dialog").close();$("backup-export").onclick=exportGame;$("backup-import").onchange=async e=>{await importGame(e.target.files[0]);e.target.value="";};
 
@@ -938,13 +952,14 @@ async function boot(){
   archiveCache=mergeArchives(archiveList(),archives);
   if(archiveCache.games.length)saveArchives(archiveCache);
  }
+ if(g.finishedAt)startFreshGame(true);
  panels.forEach((p,i)=>{p.name.value=name(i);p.points.value=g.drafts[i];renderRows(i);});
  render();tick();save();document.querySelector("main").inert=false;
  try{if(navigator.storage?.persisted)persisted=await navigator.storage.persisted();}catch(e){}reportStorage();
  setInterval(tick,120);restoreCloudCredentials().catch(()=>{});
 }
 document.addEventListener("pointerdown",()=>{if(!persisted&&navigator.storage?.persist)requestPersistence();},{once:true,passive:true});
-boot().catch(()=>{document.querySelector("main").inert=false;panels.forEach((p,i)=>{p.name.value=name(i);p.points.value=g.drafts[i];renderRows(i);});render();tick();save();setInterval(tick,120);});
+boot().catch(()=>{document.querySelector("main").inert=false;if(g.finishedAt)startFreshGame(true);panels.forEach((p,i)=>{p.name.value=name(i);p.points.value=g.drafts[i];renderRows(i);});render();tick();save();setInterval(tick,120);});
 
 })();
 </script></body></html>
