@@ -103,6 +103,14 @@ h1{font-size:clamp(18px,4.7vw,30px);white-space:nowrap;line-height:1.1;letter-sp
 @media(min-width:650px){.live-ranking{grid-template-columns:repeat(var(--rank-count,2),minmax(0,1fr))}.live-rank{font-size:15px;padding:12px}.live-rank strong{font-size:15px}.counts button{min-width:48px}}
 @media(max-width:350px){.live-ranking{grid-template-columns:1fr}}
 @media(orientation:landscape) and (max-height:500px){.countbar{margin-bottom:5px}.counts button,#choose-players{min-height:30px;height:30px}.player{grid-template-rows:var(--name-h) var(--clock-h) var(--timer-h) 26px 5px 16px var(--total-h) var(--add-h) 16px minmax(0,1fr)}.timer-reset{height:26px;min-height:26px}.live{padding:8px}}
+
+/* Numeric keyboard: explicit plus/minus actions, no sign key required. */
+.addbox{grid-template-columns:minmax(0,1fr) 40px 40px;grid-template-rows:1fr;gap:4px}
+.addbox .minus{background:#a82d35;color:white}
+.addbox .minus:active{background:#84222a}
+.entry input:invalid{outline:1px solid #a82d35}
+@media(min-width:1000px){.addbox{grid-template-columns:minmax(0,1fr) 44px 44px;gap:5px}}
+@media(max-width:680px){.player{--add-h:88px}.addbox{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:42px 42px;gap:4px}.addbox .points{grid-column:1/-1}}
 </style>
 </head>
 <body><main>
@@ -110,7 +118,7 @@ h1{font-size:clamp(18px,4.7vw,30px);white-space:nowrap;line-height:1.1;letter-sp
 <div id="status" class="status" aria-live="polite">Alege jucătorul care începe</div>
 <div class="countbar"><span>Jucători</span><div class="counts" aria-label="Număr jucători"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="choose-players">Alege jucătorii</button></div><div class="players" id="players"></div><section class="live"><h2>Clasament actual</h2><div id="live-ranking" class="live-ranking"></div></section>
 <div class="bottom"><span id="saved" role="status">Salvare automată</span><button id="backup-open">Copii / Jocuri</button><button id="undo">Anulează ultima adăugare</button></div>
-<p class="hint">Atinge numele ca să îl schimbi. START pornește 60 secunde; PAUZĂ oprește timpul, iar CONTINUĂ îl reia. ↻ 60 s resetează doar cronometrul. Jucătorii ascunși își păstrează punctele. Scrie punctele și apasă +. Poți modifica fiecare punctaj din listă; totalul se recalculează automat.</p>
+<p class="hint">Atinge numele ca să îl schimbi. START pornește 60 secunde; PAUZĂ oprește timpul, iar CONTINUĂ îl reia. ↻ 60 s resetează doar cronometrul. Jucătorii ascunși își păstrează punctele. Scrie punctele și apasă + pentru adunare sau − pentru scădere. Poți modifica fiecare punctaj din listă; totalul se recalculează automat.</p>
 </main>
 <div class="notice" id="notice" hidden role="alert"><div><strong>TIMP EXPIRAT!</strong><span id="notice-name"></span></div></div>
 <dialog id="result"><h2>Clasament final</h2><div class="winner" id="winner"></div><div id="ranking"></div><div class="sum" id="sum"></div><div class="dialogbuttons"><button id="close-result">Înapoi la joc</button><button id="new-from-result" class="finalbtn">Joc nou</button></div></dialog>
@@ -250,16 +258,16 @@ function release(){if(wake){const l=wake;wake=null;l.release().catch(()=>{});}}
 const panels=[];
 for(let i=0;i<4;i++){
  const section=document.createElement("section");section.className="player";section.style.setProperty("--accent",colors[i]);section.style.setProperty("--tint",tints[i]);
- section.innerHTML='<input class="name" aria-label="Nume jucător '+(i+1)+'" maxlength="30" autocomplete="off" spellcheck="false"><div class="clock">01:00</div><button class="timer">START</button><button class="timer-reset" type="button" aria-label="Resetează doar cronometrul">↻ 60 s</button><div class="progress"><div class="bar"></div></div><div class="label">Total</div><div class="total">0</div><div class="addbox"><input class="points" type="number" step="1" inputmode="numeric" enterkeyhint="done" placeholder="Pct." aria-label="Puncte noi"><button class="add" aria-label="Adaugă puncte">+</button></div><div class="history-label">Puncte / tură</div><div class="entries"></div>';
+ section.innerHTML='<input class="name" aria-label="Nume jucător '+(i+1)+'" maxlength="30" autocomplete="off" spellcheck="false"><div class="clock">01:00</div><button class="timer">START</button><button class="timer-reset" type="button" aria-label="Resetează doar cronometrul">↻ 60 s</button><div class="progress"><div class="bar"></div></div><div class="label">Total</div><div class="total">0</div><div class="addbox"><input class="points" type="number" step="1" inputmode="numeric" enterkeyhint="done" placeholder="Pct." aria-label="Puncte noi"><button class="add" aria-label="Adaugă puncte">+</button><button class="minus" aria-label="Scade puncte">−</button></div><div class="history-label">Puncte / tură</div><div class="entries"></div>';
  $("players").append(section);
  const q=s=>section.querySelector(s),p={section,name:q(".name"),clock:q(".clock"),timer:q(".timer"),reset:q(".timer-reset"),bar:q(".bar"),total:q(".total"),points:q(".points"),entries:q(".entries")};panels.push(p);
  p.name.value=name(i);p.name.oninput=()=>{g.names[i]=p.name.value.trim().slice(0,30);save();render();};p.name.onblur=()=>{g.names[i]=name(i);p.name.value=name(i);save();render();};
  p.name.onkeydown=e=>{if(e.key==="Enter")p.name.blur();};
- p.timer.onclick=()=>toggle(i);p.reset.onclick=()=>resetTimer(i);q(".add").onclick=()=>{add(i);p.points.blur();};
+ p.timer.onclick=()=>toggle(i);p.reset.onclick=()=>resetTimer(i);q(".add").onclick=()=>{if(add(i,1))p.points.blur();};q(".minus").onclick=()=>{if(add(i,-1))p.points.blur();};
  p.points.value=g.drafts[i];p.points.oninput=()=>{g.drafts[i]=p.points.value;save();};
  p.points.onkeydown=e=>{if(e.key==="Enter"){add(i);p.points.blur();}};
 }
-function add(i){const f=panels[i].points;if(!f.value.trim())return true;const n=Number(f.value);if(!valid(n)){f.setCustomValidity("Introdu un număr întreg.");f.reportValidity();f.setCustomValidity("");return false;}g.rows[i].push(n);g.undo.push({i,index:g.rows[i].length-1});f.value="";g.drafts[i]="";save();renderRows(i);render();return true;}
+function add(i,sign=0){const f=panels[i].points;if(!f.value.trim())return true;const raw=Number(f.value),n=sign===0?raw:sign*Math.abs(raw);if(!valid(n)){f.setCustomValidity("Introdu un număr întreg.");f.reportValidity();f.setCustomValidity("");return false;}g.rows[i].push(n);g.undo.push({i,index:g.rows[i].length-1});f.value="";g.drafts[i]="";save();renderRows(i);render();return true;}
 function renderRows(i){
  const p=panels[i];p.entries.replaceChildren();
  if(!g.rows[i].length){const e=document.createElement("div");e.className="empty";e.textContent="—";p.entries.append(e);return;}
