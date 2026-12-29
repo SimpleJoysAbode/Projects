@@ -231,12 +231,15 @@ h1{font-size:clamp(18px,4.7vw,30px);white-space:nowrap;line-height:1.1;letter-sp
 .history-fold[open]>.history-preview{background:#f1f5f0;border-bottom:1px solid #d5dcd5}
 .history-fold>.history-game{border:0;border-radius:0;margin:0;padding:12px}
 @media(max-width:350px){.history-preview{padding:9px;gap:5px}.history-preview-origin{font-size:10px}}
-#cloud-check-vault{width:100%;margin:5px 0;min-height:40px;font-size:13px}#cloud-disconnect{white-space:normal;line-height:1.2;font-size:12px}.collaboration-status{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#e5eee7;color:#245b46;font-size:12px;font-weight:700;line-height:1.35}.collaboration-status[hidden]{display:none}</style>
+#cloud-check-vault{width:100%;margin:5px 0;min-height:40px;font-size:13px}#cloud-disconnect{white-space:normal;line-height:1.2;font-size:12px}.collaboration-status{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#e5eee7;color:#245b46;font-size:12px;font-weight:700;line-height:1.35}.collaboration-status[hidden]{display:none}
+.app-refresh{background:#dcece1!important;color:#17352b!important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}.app-refresh span{font-size:19px;line-height:1}.app-refresh:disabled{opacity:.65}.app-update-status{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#e5eee7;color:#245b46;font-size:12px;font-weight:750;line-height:1.35}.app-update-status.error{background:#f9e4e3;color:#8f292b}.app-update-status[hidden]{display:none}
+@media(max-width:600px){header{flex-wrap:wrap}.tools{flex-wrap:wrap;justify-content:flex-end;min-width:0}.app-refresh{gap:3px}.app-refresh span{font-size:15px}}
+</style>
 </head>
 <body><main>
-<header><div class="brand"><img src="./icon.svg" width="48" height="48" alt=""><div><h1>SCRABBLE</h1><span>SCOR &amp; TIMP</span></div></div><div class="tools"><button id="sound" aria-label="Activează sau dezactivează sunetul">Sunet ON</button><button id="history-open">Istoric</button><button id="final" class="finalbtn">Încheie jocul</button><button id="reset">Joc nou</button></div></header>
+<header><div class="brand"><img src="./icon.svg" width="48" height="48" alt=""><div><h1>SCRABBLE</h1><span>SCOR &amp; TIMP</span></div></div><div class="tools"><button id="app-refresh" class="app-refresh" type="button" aria-label="Actualizează aplicația la versiunea publicată" title="Actualizează aplicația"><span aria-hidden="true">↻</span> Actualizează</button><button id="sound" aria-label="Activează sau dezactivează sunetul">Sunet ON</button><button id="history-open">Istoric</button><button id="final" class="finalbtn">Încheie jocul</button><button id="reset">Joc nou</button></div></header>
 <section class="shared-timer" id="shared-timer" aria-label="Cronometru comun"><div class="turn-info"><div class="turn-label">LA RÂND</div><div id="turn-name" class="turn-name"></div><div id="turn-choices" class="turn-choices" aria-label="Alege jucătorul la rând"></div></div><div class="shared-clock-wrap"><div id="shared-clock" class="shared-clock">01:00</div><div class="shared-progress"><div id="shared-bar"></div></div><div id="status" class="shared-status" aria-live="polite">Pregătit</div></div><div class="shared-actions"><button id="shared-start" class="shared-start">START</button><button id="shared-reset">↻ 60 s</button><button id="shared-next">Următorul →</button></div></section>
-<div id="game-saved-notice" class="game-saved-notice" role="status" hidden></div><div id="collaboration-status" class="collaboration-status" role="status" hidden></div><div class="countbar"><span>Jucători</span><div class="counts" aria-label="Număr jucători"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="choose-players">Alege jucătorii</button></div><div class="order-caption"><span>Ordinea de joc · locul actual pe fiecare card</span><span>Ține apăsat și trage ↔</span></div><div class="players" id="players"></div><div id="order-announcement" class="sr-only" aria-live="polite"></div>
+<div id="app-update-status" class="app-update-status" role="status" hidden></div><div id="game-saved-notice" class="game-saved-notice" role="status" hidden></div><div id="collaboration-status" class="collaboration-status" role="status" hidden></div><div class="countbar"><span>Jucători</span><div class="counts" aria-label="Număr jucători"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="choose-players">Alege jucătorii</button></div><div class="order-caption"><span>Ordinea de joc · locul actual pe fiecare card</span><span>Ține apăsat și trage ↔</span></div><div class="players" id="players"></div><div id="order-announcement" class="sr-only" aria-live="polite"></div>
 <div class="bottom"><span id="saved" role="status">Salvare automată</span><button id="cloud-open" class="cloud-button">☁ GitHub</button><button id="backup-open">Copii / Jocuri</button><button id="undo">Anulează ultima adăugare</button></div>
 <p class="hint">Atinge numele ca să îl schimbi. Cronometrul comun pornește la START, se oprește la PAUZĂ și continuă de unde a rămas. Următorul selectează următorul jucător și pregătește 60 de secunde. Jucătorii ascunși își păstrează punctele. Scrie punctele și apasă + pentru adunare sau − pentru scădere. Poți modifica fiecare punctaj din listă; totalul se recalculează automat. Ține apăsat pe mânerul deasupra numelui și trage cardul pentru a schimba ordinea.</p>
 </main>
@@ -1174,6 +1177,69 @@ window.addEventListener("focus",()=>{if(!cloud.connected)restoreCloudCredentials
 setInterval(()=>{if(!document.hidden&&!cloud.connected&&cloud.remembered)restoreCloudCredentials();},30000);
 cloudUI();
 
+
+/* Updating does not reset a game or the GitHub login. */
+let appUpdating=false,updateNoticeTimer=null;
+function updateNotice(message,error=false){
+ const el=$("app-update-status");clearTimeout(updateNoticeTimer);
+ el.textContent=message;el.hidden=false;el.classList.toggle("error",error);
+ if(!appUpdating)updateNoticeTimer=setTimeout(()=>{el.hidden=true;},6500);
+}
+function freshAppURL(href,stamp){
+ const url=new URL(href);
+ url.searchParams.set("_scrabble_update",String(stamp));
+ url.hash="";
+ return url;
+}
+async function requestLatestPage(url){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+ try{
+  const response=await fetch(url.href,{cache:"no-store",credentials:"same-origin",redirect:"error",signal:controller.signal});
+  if(!response.ok)throw Error("Serverul a răspuns cu eroarea "+response.status+".");
+  const source=await response.text();
+  if(!source.includes('KEY="scrabble-table-v2"')||!source.includes('id="players"'))throw Error("Serverul nu a returnat pagina Scrabble așteptată.");
+ }finally{clearTimeout(timeout);}
+}
+function persistBeforeUpdate(){
+ if(!isCurrentRevision())throw Error("Altă filă a modificat partida. Exportă o copie înainte de reîncărcare.");
+ const archives=archiveList();
+ if(archives.games.length&&!saveArchives(archives))throw Error("Istoricul nu a putut fi confirmat în stocarea locală.");
+ if(!save())throw Error("Partida nu a putut fi salvată. Salvează o copie în Fișiere.");
+ return true;
+}
+async function updateApp(){
+ if(appUpdating)return;
+ if(!navigator.onLine){updateNotice("Fără internet. Actualizarea nu poate fi descărcată.",true);return;}
+ appUpdating=true;const button=$("app-refresh");button.disabled=true;button.textContent="↻ Se verifică…";
+ try{
+  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+  persistBeforeUpdate();
+  updateNotice("Se verifică versiunea publicată…");
+  const url=freshAppURL(window.location.href,Date.now());
+  await requestLatestPage(url);
+  if(cloud.connected&&cloud.rememberWanted&&cloud.token&&!cloud.remembered){
+   const ok=await rememberCloudCredentials({repo:cloud.repo,label:cloud.label,token:cloud.token});
+   cloud.remembered=ok;cloudUI();
+   if(!ok)throw Error("Tokenul nu a putut fi memorat. Verifică salvarea tokenului în meniul GitHub.");
+  }
+  persistBeforeUpdate();
+  updateNotice("Partida este salvată. Se încarcă versiunea publicată…");
+  window.location.replace(url.href);
+  return;
+ }catch(e){
+  appUpdating=false;button.disabled=false;button.innerHTML='<span aria-hidden="true">↻</span> Actualizează';
+  updateNotice((e.name==="AbortError"?"Serverul nu a răspuns.":e.message||"Actualizarea nu a reușit.")+" Pagina rămâne deschisă.",true);
+ }
+}
+function completeAppUpdate(){
+ const url=new URL(window.location.href);
+ if(!url.searchParams.has("_scrabble_update"))return;
+ url.searchParams.delete("_scrabble_update");
+ try{window.history.replaceState(window.history.state,"",url.href);}catch(e){}
+ updateNotice("Aplicația a fost reîncărcată. Verifică partida și istoricul.");
+}
+$("app-refresh").onclick=updateApp;
+
 async function boot(){
  document.querySelector("main").inert=true;
  $("saved").textContent="Se verifică salvarea...";
@@ -1190,10 +1256,10 @@ async function boot(){
  panels.forEach((p,i)=>{p.name.value=name(i);p.points.value=g.drafts[i];renderRows(i);});
  render();tick();save();document.querySelector("main").inert=false;
  try{if(navigator.storage?.persisted)persisted=await navigator.storage.persisted();}catch(e){}reportStorage();
- setInterval(tick,120);restoreCloudCredentials(true).catch(()=>{});
+ setInterval(tick,120);restoreCloudCredentials(true).catch(()=>{});completeAppUpdate();
 }
 document.addEventListener("pointerdown",()=>{if(!persisted&&navigator.storage?.persist)requestPersistence();},{once:true,passive:true});
-boot().catch(()=>{document.querySelector("main").inert=false;if(g.finishedAt)startFreshGame(true);panels.forEach((p,i)=>{p.name.value=name(i);p.points.value=g.drafts[i];renderRows(i);});render();tick();save();setInterval(tick,120);restoreCloudCredentials(true).catch(()=>{});});
+boot().catch(()=>{document.querySelector("main").inert=false;if(g.finishedAt)startFreshGame(true);panels.forEach((p,i)=>{p.name.value=name(i);p.points.value=g.drafts[i];renderRows(i);});render();tick();save();setInterval(tick,120);restoreCloudCredentials(true).catch(()=>{});completeAppUpdate();});
 
 })();
 </script></body></html>
