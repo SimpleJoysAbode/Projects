@@ -128,7 +128,7 @@ function release(){if(wake){const l=wake;wake=null;l.release().catch(()=>{});}}
 const panels=[];
 for(let i=0;i<4;i++){
  const section=document.createElement("section");section.className="player";section.style.setProperty("--accent",colors[i]);section.style.setProperty("--tint",tints[i]);
- section.innerHTML='<input class="name" aria-label="Nume jucător '+(i+1)+'" maxlength="30" autocomplete="off" spellcheck="false"><div class="clock">01:00</div><button class="timer">START</button><div class="progress"><div class="bar"></div></div><div class="label">Total</div><div class="total">0</div><div class="addbox"><input class="points" type="number" step="1" inputmode="text" placeholder="Pct." aria-label="Puncte noi"><button class="add" aria-label="Adaugă puncte">+</button></div><div class="history-label">Puncte / tură</div><div class="entries"></div>';
+ section.innerHTML='<input class="name" aria-label="Nume jucător '+(i+1)+'" maxlength="30" autocomplete="off" spellcheck="false"><div class="clock">01:00</div><button class="timer">START</button><div class="progress"><div class="bar"></div></div><div class="label">Total</div><div class="total">0</div><div class="addbox"><input class="points" type="number" step="1" inputmode="numeric" enterkeyhint="done" placeholder="Pct." aria-label="Puncte noi"><button class="add" aria-label="Adaugă puncte">+</button></div><div class="history-label">Puncte / tură</div><div class="entries"></div>';
  $("players").append(section);
  const q=s=>section.querySelector(s),p={section,name:q(".name"),clock:q(".clock"),timer:q(".timer"),bar:q(".bar"),total:q(".total"),points:q(".points"),entries:q(".entries")};panels.push(p);
  p.name.value=name(i);p.name.oninput=()=>{g.names[i]=p.name.value.trim().slice(0,30);save();render();};p.name.onblur=()=>{g.names[i]=name(i);p.name.value=name(i);save();render();};
@@ -142,7 +142,7 @@ function renderRows(i){
  if(!g.rows[i].length){const e=document.createElement("div");e.className="empty";e.textContent="—";p.entries.append(e);return;}
  g.rows[i].forEach((value,j)=>{
   const row=document.createElement("div");row.className="entry";const no=document.createElement("small");no.textContent=j+1+".";
-  const f=document.createElement("input");f.type="number";f.inputMode="text";f.step="1";f.value=value;f.setAttribute("aria-label",name(i)+", punctaj "+(j+1));
+  const f=document.createElement("input");f.type="number";f.inputMode="numeric";f.enterKeyHint="done";f.step="1";f.value=value;f.setAttribute("aria-label",name(i)+", punctaj "+(j+1));
   f.oninput=()=>{if(f.value.trim()&&valid(Number(f.value))){g.rows[i][j]=Number(f.value);save();render();}};
   f.onblur=()=>{f.value=g.rows[i][j];};f.onkeydown=e=>{if(e.key==="Enter")f.blur();};
   const b=document.createElement("button");b.textContent="×";b.setAttribute("aria-label","Șterge punctajul "+(j+1));b.onclick=()=>{g.rows[i].splice(j,1);g.undo=g.undo.filter(h=>h.i!==i||h.index!==j).map(h=>h.i===i&&h.index>j?{...h,index:h.index-1}:h);save();renderRows(i);render();};
