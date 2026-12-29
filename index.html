@@ -231,12 +231,12 @@ h1{font-size:clamp(18px,4.7vw,30px);white-space:nowrap;line-height:1.1;letter-sp
 .history-fold[open]>.history-preview{background:#f1f5f0;border-bottom:1px solid #d5dcd5}
 .history-fold>.history-game{border:0;border-radius:0;margin:0;padding:12px}
 @media(max-width:350px){.history-preview{padding:9px;gap:5px}.history-preview-origin{font-size:10px}}
-#cloud-check-vault{width:100%;margin:5px 0;min-height:40px;font-size:13px}#cloud-disconnect{white-space:normal;line-height:1.2;font-size:12px}</style>
+#cloud-check-vault{width:100%;margin:5px 0;min-height:40px;font-size:13px}#cloud-disconnect{white-space:normal;line-height:1.2;font-size:12px}.collaboration-status{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#e5eee7;color:#245b46;font-size:12px;font-weight:700;line-height:1.35}.collaboration-status[hidden]{display:none}</style>
 </head>
 <body><main>
 <header><div class="brand"><img src="./icon.svg" width="48" height="48" alt=""><div><h1>SCRABBLE</h1><span>SCOR &amp; TIMP</span></div></div><div class="tools"><button id="sound" aria-label="Activează sau dezactivează sunetul">Sunet ON</button><button id="history-open">Istoric</button><button id="final" class="finalbtn">Încheie jocul</button><button id="reset">Joc nou</button></div></header>
 <section class="shared-timer" id="shared-timer" aria-label="Cronometru comun"><div class="turn-info"><div class="turn-label">LA RÂND</div><div id="turn-name" class="turn-name"></div><div id="turn-choices" class="turn-choices" aria-label="Alege jucătorul la rând"></div></div><div class="shared-clock-wrap"><div id="shared-clock" class="shared-clock">01:00</div><div class="shared-progress"><div id="shared-bar"></div></div><div id="status" class="shared-status" aria-live="polite">Pregătit</div></div><div class="shared-actions"><button id="shared-start" class="shared-start">START</button><button id="shared-reset">↻ 60 s</button><button id="shared-next">Următorul →</button></div></section>
-<div id="game-saved-notice" class="game-saved-notice" role="status" hidden></div><div class="countbar"><span>Jucători</span><div class="counts" aria-label="Număr jucători"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="choose-players">Alege jucătorii</button></div><div class="order-caption"><span>Ordinea de joc · locul actual pe fiecare card</span><span>Ține apăsat și trage ↔</span></div><div class="players" id="players"></div><div id="order-announcement" class="sr-only" aria-live="polite"></div>
+<div id="game-saved-notice" class="game-saved-notice" role="status" hidden></div><div id="collaboration-status" class="collaboration-status" role="status" hidden></div><div class="countbar"><span>Jucători</span><div class="counts" aria-label="Număr jucători"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="choose-players">Alege jucătorii</button></div><div class="order-caption"><span>Ordinea de joc · locul actual pe fiecare card</span><span>Ține apăsat și trage ↔</span></div><div class="players" id="players"></div><div id="order-announcement" class="sr-only" aria-live="polite"></div>
 <div class="bottom"><span id="saved" role="status">Salvare automată</span><button id="cloud-open" class="cloud-button">☁ GitHub</button><button id="backup-open">Copii / Jocuri</button><button id="undo">Anulează ultima adăugare</button></div>
 <p class="hint">Atinge numele ca să îl schimbi. Cronometrul comun pornește la START, se oprește la PAUZĂ și continuă de unde a rămas. Următorul selectează următorul jucător și pregătește 60 de secunde. Jucătorii ascunși își păstrează punctele. Scrie punctele și apasă + pentru adunare sau − pentru scădere. Poți modifica fiecare punctaj din listă; totalul se recalculează automat. Ține apăsat pe mânerul deasupra numelui și trage cardul pentru a schimba ordinea.</p>
 </main>
@@ -249,16 +249,87 @@ h1{font-size:clamp(18px,4.7vw,30px);white-space:nowrap;line-height:1.1;letter-sp
 const $=id=>document.getElementById(id),KEY="scrabble-table-v2",BACKUP=KEY+"-backup",ARCHIVE=KEY+"-games",ARCHIVE_BACKUP=ARCHIVE+"-backup",OLD="scrabble-table-v1",DURATION=60000,defaults=["Diana","Melissa","Daniel","Bogdan"],colors=["#a73766","#6949a0","#256b9a","#24734c"],tints=["#fbeaf1","#f0ebfb","#e8f3fa","#e8f5eb"];
 const valid=n=>Number.isSafeInteger(n)&&Math.abs(n)<=1000000;
 const total=rows=>rows.reduce((s,n)=>s+n,0);
-const initial=(names=defaults,sound=true)=>({names:[...names],rows:[[],[],[],[]],sound,running:-1,deadline:0,last:-1,remaining:DURATION,expired:false,undo:[],drafts:["","","",""],activePlayers:[0,1,2,3],playerOrder:[0,1,2,3],turnPlayer:0,finishedAt:null,startedAt:null,revision:0,gameId:Date.now()+"-"+Math.random().toString(36).slice(2),updatedAt:Date.now()});
+const editActor=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2);
+const initial=(names=defaults,sound=true)=>({names:[...names],rows:[[],[],[],[]],scoreLedger:[],settingsClock:{n:0,at:0,actor:""},timerClock:{n:0,at:0,actor:""},sound,running:-1,deadline:0,last:-1,remaining:DURATION,expired:false,undo:[],drafts:["","","",""],activePlayers:[0,1,2,3],playerOrder:[0,1,2,3],turnPlayer:0,finishedAt:null,startedAt:null,revision:0,gameId:Date.now()+"-"+Math.random().toString(36).slice(2),updatedAt:Date.now()});
 let g=initial(),audio=null,wake=null,wakePending=false,noticeTimeout=null,confirmFromResult=false,storageOK=true,db=null,dbOK=false,persisted=false,dbQueue=Promise.resolve(),archiveCache=null,savePrimary=false,saveMirror=false,conflict=false;
 function read(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch(e){return null;}}
 function validGame(s){return !!(s&&Array.isArray(s.names)&&s.names.length===4&&Array.isArray(s.rows)&&s.rows.length===4&&s.rows.every(a=>Array.isArray(a)&&a.every(valid)));}
 function newest(a,b){const x=validGame(a)?a:null,y=validGame(b)?b:null;if(!x)return y;if(!y)return x;return (Number(y.revision)||0)>(Number(x.revision)||0)?y:x;}
 function validPlayers(a){return Array.isArray(a)&&a.length>=2&&a.length<=4&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<4);}
+
+/* Score records have immutable identities. Concurrent additions are a union, never a sum of snapshots. */
+function clockOf(x){return {n:Number.isSafeInteger(x?.n)&&x.n>=0?x.n:0,at:Number.isFinite(x?.at)?x.at:0,actor:typeof x?.actor==="string"?x.actor:""};}
+function compareClock(a,b){a=clockOf(a);b=clockOf(b);return a.n-b.n||a.at-b.at||(a.actor<b.actor?-1:a.actor>b.actor?1:0);}
+function bumpClock(x){return {n:clockOf(x).n+1,at:Date.now(),actor:editActor};}
+function bumpSettings(){g.settingsClock=bumpClock(g.settingsClock);}
+function bumpTimer(){g.timerClock=bumpClock(g.timerClock);}
+function recordOK(r){return !!r&&typeof r.id==="string"&&r.id.length>0&&r.id.length<=160&&Number.isInteger(r.i)&&r.i>=0&&r.i<4&&valid(r.value)&&Number.isSafeInteger(r.order)&&r.order>=0&&Number.isSafeInteger(r.rev)&&r.rev>=0;}
+function sortedLedger(a){return a.slice().sort((x,y)=>x.i-y.i||x.order-y.order||(x.id<y.id?-1:x.id>y.id?1:0));}
+function visibleLedger(a){const out=[[],[],[],[]];for(const r of sortedLedger(a))if(!r.deleted)out[r.i].push(r);return out;}
+function ledgerRows(a){return visibleLedger(a).map(x=>x.map(r=>r.value));}
+function legacyLedger(s){return s.rows.flatMap((row,i)=>row.map((value,j)=>({id:"legacy-"+i+"-"+j,i,value,order:j,rev:0,at:0,actor:"legacy",deleted:false})));}
+function ledgerMatches(s){return Array.isArray(s.scoreLedger)&&s.scoreLedger.every(recordOK)&&new Set(s.scoreLedger.map(x=>x.id)).size===s.scoreLedger.length&&JSON.stringify(ledgerRows(s.scoreLedger))===JSON.stringify(s.rows);}
+function ledgerOf(s){return ledgerMatches(s)?sortedLedger(s.scoreLedger):legacyLedger(s);}
+function applyLedger(s,records){
+ const old=visibleLedger(ledgerOf(s)),ids=(s.undo||[]).map(h=>h.id||old[h.i]?.[h.index]?.id).filter(Boolean);
+ s.scoreLedger=sortedLedger(records);const by=visibleLedger(s.scoreLedger);
+ s.rows=by.map(a=>a.map(r=>r.value));const positions=new Map();by.forEach((a,i)=>a.forEach((r,index)=>positions.set(r.id,{i,index,id:r.id})));
+ s.undo=ids.map(id=>positions.get(id)).filter(Boolean);return s;
+}
+function compareRecord(a,b){return a.rev-b.rev||Number(!!a.deleted)-Number(!!b.deleted)||(Number(a.at)||0)-(Number(b.at)||0)||String(a.actor||"").localeCompare(String(b.actor||""))||a.value-b.value;}
+function mergeLedgers(a,b){
+ const map=new Map();
+ for(const r of [...a,...b]){
+  const old=map.get(r.id);
+  if(old&&old.i!==r.i)return null;
+  // Old snapshots may have disagreed before stable score IDs existed. Do not silently choose one.
+  if(old&&old.rev===0&&r.rev===0&&old.value!==r.value)return null;
+  if(!old||compareRecord(r,old)>0)map.set(r.id,r);
+ }
+ return sortedLedger([...map.values()]);
+}
+function settingsOf(s){return {names:s.names.slice(),activePlayers:(validPlayers(s.activePlayers)?s.activePlayers:[0,1,2,3]).slice(),playerOrder:(validPlayers(s.playerOrder)&&s.playerOrder.length===4?s.playerOrder:[0,1,2,3]).slice()};}
+function timerOf(s){return {turnPlayer:s.turnPlayer??s.activePlayers?.[0]??0,running:s.running??-1,last:s.last??-1,deadline:s.deadline||0,remaining:Number.isFinite(s.remaining)?s.remaining:DURATION,expired:!!s.expired};}
+function preferGroup(a,b,key,extract){
+ const c=compareClock(a[key],b[key]);if(c!==0)return c>0?a:b;
+ return JSON.stringify(extract(a))>=JSON.stringify(extract(b))?a:b;
+}
+function firstTime(a,b){const times=[a,b].filter(x=>Number.isFinite(x)&&x>0);return times.length?Math.min(...times):null;}
+function mergeSharedGame(a,b){
+ if(!validGame(a)||!validGame(b)||!a.gameId||a.gameId!==b.gameId)return null;
+ const la=ledgerOf(a),lb=ledgerOf(b);
+ if((a.ledgerUncertain||b.ledgerUncertain||Array.isArray(a.scoreLedger)&&!ledgerMatches(a)||Array.isArray(b.scoreLedger)&&!ledgerMatches(b))&&JSON.stringify(a.rows)!==JSON.stringify(b.rows))return null;
+ const merged=mergeLedgers(la,lb);if(!merged)return null;
+ const settings=preferGroup(a,b,"settingsClock",settingsOf),timer=preferGroup(a,b,"timerClock",timerOf);
+ const result={...a,...settingsOf(settings),...timerOf(timer),settingsClock:clockOf(settings.settingsClock),timerClock:clockOf(timer.timerClock),startedAt:firstTime(a.startedAt,b.startedAt),updatedAt:Math.max(Number(a.updatedAt)||0,Number(b.updatedAt)||0)};
+ result.activePlayers=result.playerOrder.filter(i=>result.activePlayers.includes(i));
+ if(!result.activePlayers.includes(result.turnPlayer))result.turnPlayer=result.activePlayers[0];
+ if(!result.activePlayers.includes(result.running)){result.running=-1;result.deadline=0;}
+ if(!result.activePlayers.includes(result.last)){result.last=-1;if(result.running<0){result.remaining=DURATION;result.expired=false;}}
+ applyLedger(result,merged);
+ const finished=firstTime(a.finishedAt||(a.archiveState==="finished"?a.archivedAt:null),b.finishedAt||(b.archiveState==="finished"?b.archivedAt:null));
+ if(finished){result.finishedAt=finished;result.archiveState="finished";result.archivedAt=Math.max(Number(a.archivedAt)||0,Number(b.archivedAt)||0,finished);result.running=-1;result.last=-1;result.deadline=0;result.remaining=DURATION;result.expired=false;}
+ else{result.finishedAt=null;if(a.archivedAt||b.archivedAt){result.archivedAt=Math.max(Number(a.archivedAt)||0,Number(b.archivedAt)||0);result.archiveState=a.archiveState||b.archiveState;}}
+ return result;
+}
+function recordAdd(state,i,value){
+ const ledger=ledgerOf(state),order=Math.max(-1,...ledger.filter(r=>r.i===i).map(r=>r.order))+1;
+ const id=editActor+"-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));
+ const record={id,i,value,order,rev:1,at:Date.now(),actor:editActor,deleted:false};
+ applyLedger(state,[...ledger,record]);const index=state.rows[i].length-1;state.undo.push({i,index,id});return id;
+}
+function recordChange(state,id,value,deleted=false){
+ const ledger=ledgerOf(state),r=ledger.find(x=>x.id===id);if(!r||r.deleted)return false;
+ if(!deleted&&!valid(value))return false;
+ if(!deleted&&r.value===value)return true;
+ const next={...r,value:deleted?r.value:value,deleted,rev:r.rev+1,at:Date.now(),actor:editActor};
+ applyLedger(state,ledger.map(x=>x.id===id?next:x));return true;
+}
 function normalize(s){
  const next={...initial(),...s};
  next.names=next.names.map((n,i)=>String(n||defaults[i]).trim().slice(0,30)||defaults[i]);
  next.rows=next.rows.map(a=>a.slice());
+ if(Array.isArray(s.scoreLedger)&&!ledgerMatches(s))next.ledgerUncertain=true;
  next.startedAt=Number.isFinite(s.startedAt)&&s.startedAt>0?s.startedAt:null;
  next.finishedAt=Number.isFinite(s.finishedAt)&&s.finishedAt>0?s.finishedAt:null;
  next.activePlayers=validPlayers(next.activePlayers)?next.activePlayers.slice():[0,1,2,3];
@@ -266,6 +337,8 @@ function normalize(s){
  next.playerOrder=full;next.activePlayers=full.filter(i=>next.activePlayers.includes(i));
  if(!Array.isArray(next.undo))next.undo=[];
  next.undo=next.undo.filter(h=>h&&Number.isInteger(h.i)&&h.i>=0&&h.i<4&&Number.isInteger(h.index)&&h.index>=0&&h.index<next.rows[h.i].length);
+ applyLedger(next,ledgerOf(next));next.settingsClock=clockOf(next.settingsClock);next.timerClock=clockOf(next.timerClock);
+ if(!next.scoreLedger.length&&!next.finishedAt)next.startedAt=null;
  next.drafts=Array.isArray(next.drafts)&&next.drafts.length===4?next.drafts.map(v=>String(v??"").slice(0,32)):["","","",""];
  next.revision=Number.isSafeInteger(next.revision)&&next.revision>=0?next.revision:0;
  if(!Number.isInteger(next.running)||next.running<0||next.running>3||!Number.isFinite(next.deadline))next.running=-1;
@@ -310,10 +383,23 @@ function queueBackup(key,value){
  if(!db)return;const snap=JSON.parse(JSON.stringify(value));
  dbQueue=dbQueue.catch(()=>{}).then(async()=>{const ok=await dbWrite(key,snap);if(key==="current"&&snap.revision===g.revision){dbOK=ok;reportStorage();}});
 }
+
 function mergeArchives(a,b){
- const map=new Map();for(const s of [...(Array.isArray(a?.games)?a.games:[]),...(Array.isArray(b?.games)?b.games:[])]){if(!validGame(s))continue;const id=s.gameId||JSON.stringify([s.names,s.rows,s.archivedAt]);const prev=map.get(id);if(!prev||(Number(s.updatedAt)||0)>(Number(prev.updatedAt)||0)||((Number(s.updatedAt)||0)===(Number(prev.updatedAt)||0)&&(Number(s.archivedAt)||0)>(Number(prev.archivedAt)||0)))map.set(id,s);}
- return {revision:Math.max(Number(a?.revision)||0,Number(b?.revision)||0),games:[...map.values()].sort((x,y)=>(Number(y.archivedAt)||0)-(Number(x.archivedAt)||0))};
+ const games=[];
+ for(const raw of [...(Array.isArray(a?.games)?a.games:[]),...(Array.isArray(b?.games)?b.games:[])]){
+  if(!validGame(raw))continue;
+  const s=raw.archivedAt&&raw.archiveState!=="paused"&&!raw.finishedAt?{...raw,finishedAt:raw.archivedAt,archiveState:"finished"}:raw;
+  const id=s.gameId||JSON.stringify([s.names,s.rows,s.archivedAt]);
+  const index=games.findIndex(x=>(x.gameId||JSON.stringify([x.names,x.rows,x.archivedAt]))===id&&(!s.gameId||mergeSharedGame(x,s)!==null));
+  if(index<0){games.push(s);continue;}
+  const old=games[index],latest=(Number(s.updatedAt)||0)>(Number(old.updatedAt)||0)||((Number(s.updatedAt)||0)===(Number(old.updatedAt)||0)&&(Number(s.archivedAt)||0)>(Number(old.archivedAt)||0))?s:old;
+  const merged=s.gameId?mergeSharedGame(latest,latest===s?old:s):null;
+  games[index]=merged||latest;
+ }
+ games.sort((x,y)=>(Number(y.archivedAt)||0)-(Number(x.archivedAt)||0)||String(x.gameId||"").localeCompare(String(y.gameId||"")));
+ return {revision:Math.max(Number(a?.revision)||0,Number(b?.revision)||0),games};
 }
+
 async function requestPersistence(){try{if(navigator.storage?.persisted)persisted=await navigator.storage.persisted();if(!persisted&&navigator.storage?.persist)persisted=await navigator.storage.persist();}catch(e){}reportStorage();}
 function save(){
  const latest=newest(read(KEY),read(BACKUP));const diskRev=Number(latest?.revision)||0;
@@ -329,15 +415,16 @@ function archiveList(){
 function saveArchives(a){a.revision++;const first=write(ARCHIVE,a),second=write(ARCHIVE_BACKUP,a);if(first||second){archiveCache=a;queueBackup("archives",a);scheduleCloud();}return first||second;}
 
 function isCurrentRevision(){const latest=newest(read(KEY),read(BACKUP));if((Number(latest?.revision)||0)>(g.revision||0)){conflict=true;reportStorage();return false;}return !conflict;}
-function hasGame(s){return !!s.startedAt||s.rows.some(a=>a.length)||(Array.isArray(s.drafts)&&s.drafts.some(v=>String(v).trim()));}
-function markStarted(){if(!g.startedAt&&!g.rows.some(a=>a.length))g.startedAt=Date.now();}
+function hasConfirmedScore(s){return s.rows.some(a=>a.length)||(Array.isArray(s.scoreLedger)&&s.scoreLedger.some(recordOK));}
+function hasGame(s){return hasConfirmedScore(s)||(Array.isArray(s.drafts)&&s.drafts.some(v=>String(v).trim()));}
+function markStarted(){if(!g.startedAt&&!hasConfirmedScore(g))g.startedAt=Date.now();}
 function archiveCurrent(mode="finished"){
  if(!hasGame(g))return true;
  const a=archiveList(),snap=JSON.parse(JSON.stringify(g)),previous=a.games.find(x=>x.gameId===snap.gameId);
  const sameResult=previous&&JSON.stringify([previous.names,previous.rows,previous.activePlayers,previous.drafts])===JSON.stringify([snap.names,snap.rows,snap.activePlayers,snap.drafts]);
  snap.running=-1;snap.deadline=0;snap.archiveState=g.finishedAt||mode==="finished"?"finished":"paused";snap.finishedAt=snap.archiveState==="finished"?(g.finishedAt||(sameResult&&previous?.finishedAt)||Date.now()):null;snap.archivedAt=sameResult&&previous.archivedAt?previous.archivedAt:Date.now();
  snap.updatedAt=Math.max(Date.now(),Number(previous?.updatedAt||0)+1,Number(snap.updatedAt)||0);
- a.games=a.games.filter(x=>x.gameId!==snap.gameId);a.games.unshift(snap);return saveArchives(a);
+ const combined=mergeArchives({games:[snap]},a);combined.revision=a.revision;return saveArchives(combined);
 }
 
 function archivedFinished(s){return !!s.finishedAt||!!s.archivedAt&&s.archiveState!=="paused";}
@@ -350,7 +437,7 @@ function installGame(s,reopen=false){
  const previous=g,rev=Math.max(g.revision||0,Number(newest(read(KEY),read(BACKUP))?.revision)||0);
  const next=reopen?continuedGame(s,archivedFinished(s)):normalize(s);
  if(reopen){next.finishedAt=null;delete next.archiveState;delete next.archivedAt;}
- next.revision=Math.max(rev,next.revision);next.running=-1;next.deadline=0;next.last=-1;next.remaining=DURATION;next.expired=false;
+ next.revision=Math.max(rev,next.revision);if(!reopen||archivedFinished(s)){next.running=-1;next.deadline=0;next.last=-1;next.remaining=DURATION;next.expired=false;}
  g=next;conflict=false;
  if(!save()){g=previous;window.alert("Nu am putut salva partida selectată. Partida actuală nu a fost înlocuită.");return false;}
  clearTimeout(noticeTimeout);$("notice").hidden=true;release();panels.forEach((p,i)=>{p.name.value=name(i);p.points.value=g.drafts[i];renderRows(i);});render();return true;
@@ -403,22 +490,22 @@ for(let i=0;i<4;i++){
  section.dataset.playerId=String(i);section.innerHTML='<button class="drag-handle" type="button" aria-label="Mută cardul" title="Ține apăsat și trage stânga sau dreapta"><span class="rank-medal" aria-hidden="true"></span><span class="turn-position"></span><span class="grip" aria-hidden="true">⠿</span></button><input class="name" aria-label="Nume jucător '+(i+1)+'" maxlength="30" autocomplete="off" spellcheck="false"><button class="select-turn" type="button">La rând</button><div class="label">Total</div><div class="total">0</div><div class="addbox"><input class="points" type="number" step="1" inputmode="numeric" enterkeyhint="done" placeholder="Pct." aria-label="Puncte noi"><button class="add" aria-label="Adaugă puncte">+</button><button class="minus" aria-label="Scade puncte">−</button></div><div class="history-label">Puncte / tură</div><div class="entries"></div>';
  $("players").append(section);
  const q=s=>section.querySelector(s),p={section,handle:q(".drag-handle"),position:q(".turn-position"),medal:q(".rank-medal"),name:q(".name"),selectTurn:q(".select-turn"),add:q(".add"),minus:q(".minus"),total:q(".total"),points:q(".points"),entries:q(".entries")};panels.push(p);
- p.name.value=name(i);p.name.oninput=()=>{g.names[i]=p.name.value.trim().slice(0,30);save();render();};p.name.onblur=()=>{g.names[i]=name(i);p.name.value=name(i);save();render();};
+ p.name.value=name(i);p.name.oninput=()=>{const n=p.name.value.trim().slice(0,30);if(g.names[i]!==n){g.names[i]=n;bumpSettings();save();render();}};p.name.onblur=()=>{const n=name(i);if(g.names[i]!==n){g.names[i]=n;bumpSettings();save();}p.name.value=n;render();};
  p.name.onkeydown=e=>{if(e.key==="Enter")p.name.blur();};
  p.selectTurn.onclick=()=>selectTurn(i);q(".add").onclick=()=>{if(add(i,1))p.points.blur();};q(".minus").onclick=()=>{if(add(i,-1))p.points.blur();};
  p.points.value=g.drafts[i];p.points.oninput=()=>{g.drafts[i]=p.points.value;save();};
  p.points.onkeydown=e=>{if(e.key==="Enter"){add(i);p.points.blur();}};
 }
-function add(i,sign=0){if(g.finishedAt)return false;const f=panels[i].points;if(!f.value.trim())return true;const raw=Number(f.value),n=sign===0?raw:sign*Math.abs(raw);if(!valid(n)){f.setCustomValidity("Introdu un număr întreg.");f.reportValidity();f.setCustomValidity("");return false;}markStarted();g.rows[i].push(n);g.undo.push({i,index:g.rows[i].length-1});f.value="";g.drafts[i]="";save();renderRows(i);render();return true;}
+function add(i,sign=0){if(g.finishedAt)return false;const f=panels[i].points;if(!f.value.trim())return true;const raw=Number(f.value),n=sign===0?raw:sign*Math.abs(raw);if(!valid(n)){f.setCustomValidity("Introdu un număr întreg.");f.reportValidity();f.setCustomValidity("");return false;}markStarted();recordAdd(g,i,n);f.value="";g.drafts[i]="";save();renderRows(i);render();return true;}
 function renderRows(i){
  const p=panels[i];p.entries.replaceChildren();
  if(!g.rows[i].length){const e=document.createElement("div");e.className="empty";e.textContent="—";p.entries.append(e);return;}
- g.rows[i].forEach((value,j)=>{
-  const row=document.createElement("div");row.className="entry";const no=document.createElement("small");no.textContent=j+1+".";
+ visibleLedger(ledgerOf(g))[i].forEach((record,j)=>{
+  const value=record.value,id=record.id;const row=document.createElement("div");row.className="entry";const no=document.createElement("small");no.textContent=j+1+".";
   const f=document.createElement("input");f.type="number";f.inputMode="numeric";f.enterKeyHint="done";f.step="1";f.value=value;f.setAttribute("aria-label",name(i)+", punctaj "+(j+1));
-  f.oninput=()=>{if(f.value.trim()&&valid(Number(f.value))){g.rows[i][j]=Number(f.value);save();render();}};
-  f.onblur=()=>{f.value=g.rows[i][j];};f.onkeydown=e=>{if(e.key==="Enter")f.blur();};
-  const b=document.createElement("button");b.textContent="×";b.setAttribute("aria-label","Șterge punctajul "+(j+1));b.onclick=()=>{if(!window.confirm("Ștergi acest punctaj ("+g.rows[i][j]+")?"))return;g.rows[i].splice(j,1);g.undo=g.undo.filter(h=>h.i!==i||h.index!==j).map(h=>h.i===i&&h.index>j?{...h,index:h.index-1}:h);save();renderRows(i);render();};
+  f.oninput=()=>{if(f.value.trim()&&valid(Number(f.value))&&recordChange(g,id,Number(f.value))){save();render();}};
+  f.onblur=()=>{const current=ledgerOf(g).find(x=>x.id===id);if(current&&!current.deleted)f.value=current.value;};f.onkeydown=e=>{if(e.key==="Enter")f.blur();};
+  const b=document.createElement("button");b.textContent="×";b.setAttribute("aria-label","Șterge punctajul "+(j+1));b.onclick=()=>{const current=ledgerOf(g).find(x=>x.id===id);if(!current||current.deleted||!window.confirm("Ștergi acest punctaj ("+current.value+")?"))return;if(recordChange(g,id,current.value,true)){save();renderRows(i);render();}};
   row.append(no,f,b);p.entries.append(row);
  });
 }
@@ -433,7 +520,7 @@ function reordered(ids,from,to){const out=ids.slice();const item=out.splice(from
 function commitOrder(ids){
  if(g.finishedAt||!validPlayers(ids)||ids.length!==g.activePlayers.length||!ids.every(i=>g.activePlayers.includes(i)))return;
  let n=0;g.playerOrder=g.playerOrder.map(i=>g.activePlayers.includes(i)?ids[n++]:i);
- g.activePlayers=ids.slice();save();render();$("order-announcement").textContent="Ordine: "+ids.map(name).join(", ");
+ g.activePlayers=ids.slice();bumpSettings();save();render();$("order-announcement").textContent="Ordine: "+ids.map(name).join(", ");
 }
 function moveBy(i,delta){
  const ids=g.activePlayers,from=ids.indexOf(i),to=Math.max(0,Math.min(ids.length-1,from+delta));
@@ -521,16 +608,16 @@ function render(){
  $("sound").textContent="Sunet "+(g.sound?"ON":"OFF");$("undo").disabled=locked||!g.undo.length;renderPlayerRanks();renderSharedTimer();
 }
 
-function stop(){if(g.running<0)return;const ms=Math.max(0,Math.min(DURATION,g.deadline-Date.now()));if(ms===0){expire();return;}g.last=g.running;g.running=-1;g.remaining=ms;g.deadline=0;g.expired=false;release();save();render();}
+function stop(){if(g.running<0)return;const ms=Math.max(0,Math.min(DURATION,g.deadline-Date.now()));if(ms===0){expire();return;}g.last=g.running;g.running=-1;g.remaining=ms;g.deadline=0;g.expired=false;bumpTimer();release();save();render();}
 function toggle(i){
  if(g.finishedAt||!g.activePlayers.includes(i))return;soundReady();tick();g.turnPlayer=i;if(g.running===i){stop();return;}
  if(g.running>=0)stop();
  const remaining=g.last===i&&!g.expired&&g.remaining>0?g.remaining:DURATION;
- markStarted();clearTimeout(noticeTimeout);$("notice").hidden=true;g.running=i;g.last=-1;g.deadline=Date.now()+remaining;g.remaining=remaining;g.expired=false;save();render();awake();
+ clearTimeout(noticeTimeout);$("notice").hidden=true;g.running=i;g.last=-1;g.deadline=Date.now()+remaining;g.remaining=remaining;g.expired=false;bumpTimer();save();render();awake();
 }
 function prepareTimer(i){
  if(g.finishedAt||!g.activePlayers.includes(i))return;
- g.running=-1;g.last=-1;g.turnPlayer=i;g.deadline=0;g.remaining=DURATION;g.expired=false;release();clearTimeout(noticeTimeout);$("notice").hidden=true;save();render();
+ g.running=-1;g.last=-1;g.turnPlayer=i;g.deadline=0;g.remaining=DURATION;g.expired=false;bumpTimer();release();clearTimeout(noticeTimeout);$("notice").hidden=true;save();render();
 }
 function selectTurn(i){if(g.finishedAt||!g.activePlayers.includes(i)||g.turnPlayer===i)return;prepareTimer(i);}
 function resetTimer(){prepareTimer(g.turnPlayer);}
@@ -542,7 +629,7 @@ function setPlayers(indices){
  if(g.finishedAt||!validPlayers(indices))return;
  if(g.running>=0&&!indices.includes(g.running))stop();
  if(g.last>=0&&!indices.includes(g.last)){g.last=-1;g.deadline=0;g.remaining=DURATION;g.expired=false;}
- g.activePlayers=g.playerOrder.filter(i=>indices.includes(i));if(!g.activePlayers.includes(g.turnPlayer))g.turnPlayer=g.activePlayers[0];save();render();
+ g.activePlayers=g.playerOrder.filter(i=>indices.includes(i));if(!g.activePlayers.includes(g.turnPlayer)){g.turnPlayer=g.activePlayers[0];bumpTimer();}bumpSettings();save();render();
 }
 function setCount(n){
  const selected=g.activePlayers.slice(0,n);for(const i of g.playerOrder)if(selected.length<n&&!selected.includes(i))selected.push(i);
@@ -553,10 +640,10 @@ $("choose-players").onclick=()=>{const el=$("player-choices");el.replaceChildren
 $("choose-cancel").onclick=()=>$("choose-dialog").close();
 $("choose-save").onclick=()=>{const selected=[...$("player-choices").querySelectorAll("input:checked")].map(c=>Number(c.value));if(!validPlayers(selected)){window.alert("Selectează între 2 și 4 jucători.");return;}setPlayers(selected);$("choose-dialog").close();};
 
-function expire(){if(g.running<0)return;const i=g.running;g.last=i;g.running=-1;g.deadline=0;g.remaining=0;g.expired=true;save();render();$("notice-name").textContent=name(i);$("notice").hidden=false;clearTimeout(noticeTimeout);noticeTimeout=setTimeout(()=>{$("notice").hidden=true;},1800);beep();release();}
+function expire(){if(g.running<0)return;const i=g.running;g.last=i;g.running=-1;g.deadline=0;g.remaining=0;g.expired=true;bumpTimer();save();render();$("notice-name").textContent=name(i);$("notice").hidden=false;clearTimeout(noticeTimeout);noticeTimeout=setTimeout(()=>{$("notice").hidden=true;},1800);beep();release();}
 function tick(){if(g.running<0)return;if(Date.now()>=g.deadline)expire();else render();}
 $("sound").onclick=()=>{g.sound=!g.sound;if(g.sound)soundReady();save();render();};
-$("undo").onclick=()=>{if(g.finishedAt)return;const h=g.undo.pop();if(h&&Number.isInteger(h.i)&&h.i>=0&&h.i<4&&Number.isInteger(h.index)&&h.index>=0&&h.index<g.rows[h.i].length){g.rows[h.i].splice(h.index,1);g.undo=g.undo.map(x=>x.i===h.i&&x.index>h.index?{...x,index:x.index-1}:x);renderRows(h.i);}save();render();};
+$("undo").onclick=()=>{if(g.finishedAt)return;const h=g.undo.pop();if(h){const r=h.id?ledgerOf(g).find(x=>x.id===h.id):visibleLedger(ledgerOf(g))[h.i]?.[h.index];if(r&&recordChange(g,r.id,r.value,true))renderRows(r.i);}save();render();};
 function rankFor(s){
  const ids=validPlayers(s.activePlayers)?s.activePlayers:[0,1,2,3];
  const ranked=ids.map(i=>({i,name:s.names[i],score:total(s.rows[i])})).sort((a,b)=>b.score-a.score||String(a.name).localeCompare(String(b.name),"ro",{sensitivity:"base"})||a.i-b.i);
@@ -653,7 +740,7 @@ function renderHistory(){
   for(const i of [...ranked.map(x=>x.i),...hidden]){const p=document.createElement("p");p.textContent=s.names[i]+(hidden.includes(i)?" (ascuns)":"")+": "+(s.rows[i].length?s.rows[i].map(n=>n<0?String(n):"+"+n).join(" · "):"—")+" = "+total(s.rows[i]);details.append(p);}
   if(Array.isArray(s.drafts)&&s.drafts.some(v=>String(v).trim())){const p=document.createElement("p");p.textContent="Puncte neconfirmate: "+s.drafts.map((v,i)=>String(v).trim()?s.names[i]+": "+v:"").filter(Boolean).join(" · ");details.append(p);}
   article.append(details);
-  if(!e.isCurrent||e.kind==="finished"){const btn=document.createElement("button");btn.className="history-resume finalbtn";btn.textContent=e.kind==="finished"?"Redeschide partida":"Preia și continuă partida";btn.onclick=()=>resumeHistoryGame(s);article.append(btn);}
+  if(!e.isCurrent||e.kind==="finished"){const btn=document.createElement("button");btn.className="history-resume finalbtn";btn.textContent=e.kind==="finished"?"Redeschide partida":"Alătură-te partidei";btn.onclick=()=>resumeHistoryGame(s);article.append(btn);}
   fold.append(article);list.append(fold);
  });
 }
@@ -864,7 +951,8 @@ async function gh(path,method="GET",body,allow404=false){
 }
 function encodeCloud(value){const bytes=new TextEncoder().encode(JSON.stringify(value));let binary="";for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(binary);}
 function decodeCloud(value){const raw=atob(value.replace(/\s/g,""));return JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0))));}
-function gameFingerprint(s){return JSON.stringify([s.gameId,s.names,s.rows,s.drafts||[],s.activePlayers||[],s.playerOrder||[],s.startedAt||null,s.finishedAt||null,s.archiveState||null,s.turnPlayer??null,s.running??-1,s.last??-1,s.remaining??DURATION,s.expired||false,s.deadline||0]);}
+function gameFingerprint(s){return JSON.stringify([s.gameId,s.names,s.rows,ledgerOf(s),s.drafts||[],s.activePlayers||[],s.playerOrder||[],s.startedAt||null,s.finishedAt||null,s.archiveState||null,s.turnPlayer??null,s.running??-1,s.last??-1,s.remaining??DURATION,s.expired||false,s.deadline||0,clockOf(s.settingsClock),clockOf(s.timerClock)]);}
+function collaborationFingerprint(s){return JSON.stringify([s.gameId,ledgerOf(s),settingsOf(s),timerOf(s),s.startedAt||null,s.finishedAt||null,clockOf(s.settingsClock),clockOf(s.timerClock)]);}
 function cloudArchiveFingerprint(games){return JSON.stringify(games.map(s=>[gameFingerprint(s),s.archivedAt||null]));}
 function validCloudFile(s){return !!(s&&s.format==="scrabble-cloud-v1"&&typeof s.deviceId==="string"&&validGame(s.current)&&Array.isArray(s.archives)&&s.archives.every(validGame)&&(!s.recoverable||Array.isArray(s.recoverable)&&s.recoverable.every(validGame)));}
 
@@ -911,7 +999,7 @@ function renderCloudGames(){
    const item=document.createElement("article");item.className="history-game";
    const h=document.createElement("strong");h.textContent=String(data.label||"Dispozitiv")+" · "+dateText(data.savedAt);item.append(h);
    const p=document.createElement("p");p.textContent=rankFor(s).map(x=>x.name+": "+x.score).join(" · ");item.append(p);
-   const button=document.createElement("button");button.textContent="Preia jocul";button.onclick=()=>{
+   const button=document.createElement("button");button.textContent="Alătură-te partidei";button.onclick=()=>{
     if(!isCurrentRevision()){window.alert("Exportă jocul și reîncarcă pagina înainte de recuperare.");return;}
     if(!window.confirm("Preiei această partidă? Jocul actual, dacă există, va fi arhivat înainte."))return;
     if(!archiveCurrent("paused")){window.alert("Nu am putut arhiva partida actuală. Salvează o copie în Fișiere.");return;}
@@ -946,6 +1034,42 @@ function importCloudArchives(){
  }
 }
 
+
+function sharedCandidates(current,files,archives){
+ const out=[];
+ for(const {data} of files.values()){
+  if(data.current?.gameId===current.gameId)out.push(data.current);
+  for(const s of [...(data.archives||[]),...(data.recoverable||[])])if(s.gameId===current.gameId)out.push(s);
+ }
+ for(const s of archives)if(s.gameId===current.gameId)out.push(s);
+ return out;
+}
+function updateCollaborationStatus(){
+ const el=$("collaboration-status");if(!cloud.connected){el.hidden=true;return;}
+ const peers=[...cloud.files.values()].filter(({data})=>data.deviceId!==deviceId&&data.current?.gameId===g.gameId&&!data.current.finishedAt);
+ const others=[...cloud.files.values()].filter(({data})=>data.deviceId!==deviceId&&data.current?.gameId!==g.gameId&&hasConfirmedScore(data.current)&&!data.current.finishedAt);
+ const status=peers.length?"Partidă comună · "+(peers.length+1)+" dispozitive conectate la această partidă":others.length&&!hasConfirmedScore(g)?"Există o partidă pe alt dispozitiv · Istoric → Alătură-te partidei":"Sincronizare între dispozitive activă";
+ el.textContent=status;el.hidden=false;
+}
+function reconcileSharedGame(){
+ if(document.activeElement?.closest(".entry")||drag?.active||!isCurrentRevision())return;
+ const before=g;let merged=g,unmerged=false;
+ for(const s of sharedCandidates(g,cloud.files,archiveList().games)){
+  const next=mergeSharedGame(merged,s);if(next)merged=next;else unmerged=true;
+ }
+ if(unmerged){$("collaboration-status").hidden=false;$("collaboration-status").textContent="Există versiuni vechi incompatibile. Punctajele au fost păstrate separat în Istoric.";}
+ if(collaborationFingerprint(merged)===collaborationFingerprint(before))return;
+ // Never overwrite local drafts or lose this device's revision counter.
+ merged.revision=before.revision;merged.drafts=before.drafts.slice();merged.sound=before.sound;
+ if(!merged.finishedAt){delete merged.archiveState;delete merged.archivedAt;}
+ g=merged;
+ if(!save()){g=before;return;}
+ panels.forEach((p,i)=>{if(document.activeElement!==p.name)p.name.value=name(i);renderRows(i);});render();
+ if(g.finishedAt){
+  // A different device ended the shared game. Archive the union, including local late scores, first.
+  if(startFreshGame(true)){showSavedNotice(true);return;}
+ }else if(g.running>=0){tick();if(g.running>=0)awake();}else release();
+}
 function cloudCounts(snapshot){
  const archived=snapshot.archives.filter(hasGame),ids=new Set(archived.map(s=>s.gameId||gameFingerprint(s)));
  const current=hasGame(snapshot.current),currentId=snapshot.current.gameId||gameFingerprint(snapshot.current);
@@ -968,7 +1092,7 @@ async function syncCloud(){
  try{
   const file="device-"+deviceId+".json";
   for(let attempt=0;attempt<3;attempt++){
-   await loadCloudFiles();importCloudArchives();
+   await loadCloudFiles();importCloudArchives();reconcileSharedGame();
    const old=cloud.files.get(file),snapshot=cloudFile(old?.data),fingerprint=cloudFingerprint(snapshot);
    // Always create a real device file, even if the current game and history are empty.
    if(!old||cloudFingerprint(old.data)!==fingerprint){
@@ -999,7 +1123,7 @@ async function syncCloud(){
    cloudMessage(cloud.dirty?"Copia anterioară a fost confirmată. Se încarcă modificările noi...":counts.totalGames?
     "Verificat pe GitHub la "+at+" · "+counts.archived+" partide în istoric"+(counts.current?" + partida curentă ("+counts.pointCount+" punctaje)":"")+". Copia a fost citită înapoi cu succes.":
     "Conectare verificată la "+at+". Fișierul dispozitivului există pe GitHub, dar conține 0 partide: această instanță nu are punctaje sau istoric de încărcat. Verifică Istoric / Copii / Jocuri.");
-   cacheRemoteHistory();renderCloudGames();if($("history-dialog").open)renderHistory();break;
+   cacheRemoteHistory();renderCloudGames();updateCollaborationStatus();if($("history-dialog").open)renderHistory();break;
   }
   if(!success)throw Error("Nu s-a putut confirma copia după trei încercări.");
  }catch(e){if(epoch===cloud.epoch){cloud.dirty=true;cloudMessage("Nesincronizat: "+(e.message||"eroare de rețea")+". Copiile locale rămân.");}}
@@ -1008,13 +1132,13 @@ async function syncCloud(){
 }
 
 function scheduleCloud(){
- if(!cloud.connected||cloud.merging)return;cloud.dirty=true;cloudUI();clearTimeout(cloud.timer);cloud.timer=setTimeout(()=>syncCloud(),2500);
+ if(!cloud.connected||cloud.merging)return;cloud.dirty=true;cloudUI();clearTimeout(cloud.timer);cloud.timer=setTimeout(()=>syncCloud(),1500);
 }
 
 async function disconnectCloud(){
  if(!window.confirm("Deconectezi acest dispozitiv și elimini tokenul memorat? Partidele nu vor fi șterse."))return;
  cloud.forgetting=true;cloud.epoch++;clearTimeout(cloud.timer);clearInterval(cloud.poll);cloud.token="";cloud.connected=false;cloud.busy=false;cloud.dirty=false;cloud.verified=false;cloud.gameCount=0;cloud.files=new Map();$("cloud-token").value="";
- await forgetCloudCredentials();cloud.forgetting=false;cloud.retryAt=Date.now()+30000;cloudUI();cloudMessage("Deconectat. Jocurile și istoricul rămân salvate local.");
+ await forgetCloudCredentials();cloud.forgetting=false;cloud.retryAt=Date.now()+30000;cloudUI();updateCollaborationStatus();cloudMessage("Deconectat. Jocurile și istoricul rămân salvate local.");
 }
 async function connectCloud(credentials=null){
  if(cloud.busy||cloud.forgetting)return;
@@ -1034,7 +1158,7 @@ async function connectCloud(credentials=null){
   else await forgetCloudCredentials();
  }catch(e){cloud.token="";cloud.connected=false;cloud.retryAt=Date.now()+([401,403,404].includes(e.status)?300000:30000);cloudMessage((auto?"Reconectare nereușită; tokenul memorat rămâne păstrat: ":"")+(e.message||"Conectarea nu a reușit."));}
  finally{cloud.busy=false;cloudUI();}
- if(cloud.connected){cloud.dirty=true;await syncCloud();cloud.poll=setInterval(()=>syncCloud(),30000);}
+ if(cloud.connected){cloud.dirty=true;await syncCloud();cloud.poll=setInterval(()=>{if(!document.hidden)syncCloud();},10000);}
 }
 
 $("cloud-open").onclick=()=>{cloudUI();renderCloudGames();$("cloud-dialog").showModal();};
