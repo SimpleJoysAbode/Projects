@@ -28,15 +28,15 @@ dialog{border:0;border-radius:18px;width:min(92vw,460px);max-height:90dvh;paddin
 <script>
 "use strict";
 (()=>{
-const $=id=>document.getElementById(id),KEY="scrabble-table-v2",OLD="scrabble-table-v1",DURATION=60000,defaults=["Diana","Melissa","Daniel","Bogdan"],colors=["#a73766","#6949a0","#256b9a","#24734c"],tints=["#fbeaf1","#f0ebfb","#e8f3fa","#e8f5eb"];
+const $=id=>document.getElementById(id),KEY="scrabble-table-v2",OLD="scrabble-table-v1",DURATION=60000,defaults=["Daiana","Melisa","Daniel","Bogdan"],colors=["#a73766","#6949a0","#256b9a","#24734c"],tints=["#fbeaf1","#f0ebfb","#e8f3fa","#e8f5eb"];
 const valid=n=>Number.isSafeInteger(n)&&Math.abs(n)<=1000000;
 const total=rows=>rows.reduce((s,n)=>s+n,0);
-const initial=(names=defaults,sound=true)=>({names:[...names],rows:[[],[],[],[]],sound,running:-1,deadline:0,last:-1,remaining:DURATION,expired:false,undo:[]});
+const initial=(names=defaults,sound=true)=>({names:[...names],rows:[[],[],[],[]],sound,running:-1,deadline:0,last:-1,remaining:DURATION,expired:false,undo:[],namesCorrected:true});
 let g=initial(),audio=null,wake=null,wakePending=false,noticeTimeout=null,confirmFromResult=false,storageOK=true;
 try{
  const saved=JSON.parse(localStorage.getItem(KEY)||"null");
  if(saved&&Array.isArray(saved.names)&&saved.names.length===4&&Array.isArray(saved.rows)&&saved.rows.length===4&&saved.rows.every(a=>Array.isArray(a)&&a.every(valid))){
-  g={...g,...saved};g.names=g.names.map((n,i)=>String(n||defaults[i]).trim().slice(0,30)||defaults[i]);
+  g={...g,...saved,namesCorrected:saved.namesCorrected===true};g.names=g.names.map((n,i)=>String(n||defaults[i]).trim().slice(0,30)||defaults[i]);
   if(!Array.isArray(g.undo))g.undo=[];
   if(!Number.isInteger(g.running)||g.running<0||g.running>3||!Number.isFinite(g.deadline))g.running=-1;
   if(!Number.isInteger(g.last)||g.last<0||g.last>3)g.last=-1;
@@ -44,11 +44,12 @@ try{
  }else{
   const old=JSON.parse(localStorage.getItem(OLD)||"null");
   if(old&&Array.isArray(old.names)&&old.names.length===4&&Array.isArray(old.scores)&&old.scores.length===4&&old.scores.every(valid)){
-   g=initial(old.names.map((n,i)=>String(n||defaults[i]).trim().slice(0,30)||defaults[i]),old.sound!==false);
+   g=initial(old.names.map((n,i)=>String(n||defaults[i]).trim().slice(0,30)||defaults[i]),old.sound!==false);g.namesCorrected=false;
    for(let i=0;i<4;i++){const rows=Array.isArray(old.history)?old.history.filter(h=>h&&h.i===i&&valid(h.delta)&&h.delta!==0).map(h=>h.delta):[];g.rows[i]=total(rows)===old.scores[i]?rows:old.scores[i]?[old.scores[i]]:[];}
   }
  }
 }catch(e){storageOK=false;}
+if(!g.namesCorrected){if(g.names[0]==="Diana")g.names[0]="Daiana";if(g.names[1]==="Melissa")g.names[1]="Melisa";g.namesCorrected=true;}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(g));storageOK=true;}catch(e){storageOK=false;}$("saved").textContent=storageOK?"Salvare automată":"Salvarea indisponibilă";}
 const name=i=>g.names[i]||defaults[i];
 function format(ms){const sec=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");}
