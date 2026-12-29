@@ -328,6 +328,22 @@ function recordChange(state,id,value,deleted=false){
  const next={...r,value:deleted?r.value:value,deleted,rev:r.rev+1,at:Date.now(),actor:editActor};
  applyLedger(state,ledger.map(x=>x.id===id?next:x));return true;
 }
+/* Correct the legacy built-in roster while retaining stable player IDs. */
+function migrateLegacyRoster(s){
+ if(!validGame(s)||s.finishedAt)return false;
+ const aliases=new Map([["Diana","Daiana"],["Melissa","Melisa"]]);
+ const corrected=s.names.map(n=>aliases.get(n)||n);
+ if(new Set(corrected).size!==4||!defaults.every(n=>corrected.includes(n))||corrected.every((n,i)=>n===s.names[i]))return false;
+ const idleEmpty=!s.rows.some(a=>a.length)&&!ledgerOf(s).length&&!(s.drafts||[]).some(v=>String(v).trim())&&s.running<0&&s.last<0;
+ s.names=corrected;
+ if(idleEmpty){
+  const order=defaults.map(n=>corrected.indexOf(n));
+  const selected=validPlayers(s.activePlayers)?s.activePlayers:[0,1,2,3];
+  s.playerOrder=order;s.activePlayers=order.filter(i=>selected.includes(i));s.turnPlayer=s.activePlayers[0];s.timerClock=bumpClock(s.timerClock);
+ }
+ s.settingsClock=bumpClock(s.settingsClock);
+ return true;
+}
 function normalize(s){
  const next={...initial(),...s};
  next.names=next.names.map((n,i)=>String(n||defaults[i]).trim().slice(0,30)||defaults[i]);
@@ -441,7 +457,7 @@ function installGame(s,reopen=false){
  const next=reopen?continuedGame(s,archivedFinished(s)):normalize(s);
  if(reopen){next.finishedAt=null;delete next.archiveState;delete next.archivedAt;}
  next.revision=Math.max(rev,next.revision);if(!reopen||archivedFinished(s)){next.running=-1;next.deadline=0;next.last=-1;next.remaining=DURATION;next.expired=false;}
- g=next;conflict=false;
+ migrateLegacyRoster(next);g=next;conflict=false;
  if(!save()){g=previous;window.alert("Nu am putut salva partida selectată. Partida actuală nu a fost înlocuită.");return false;}
  clearTimeout(noticeTimeout);$("notice").hidden=true;release();panels.forEach((p,i)=>{p.name.value=name(i);p.points.value=g.drafts[i];renderRows(i);});render();return true;
 }
@@ -766,11 +782,11 @@ function showSavedNotice(played){
  el.textContent=played?"Partida anterioară a fost salvată în Istoric. Joc nou pregătit.":"Joc nou pregătit.";
  el.hidden=false;savedNoticeTimeout=setTimeout(()=>{el.hidden=true;},4500);
 }
-function originalDefaultNames(s){return JSON.stringify(s.names)===JSON.stringify(["Diana","Melissa","Daniel","Bogdan"]);}
 function freshGameFrom(previous){
- const next=initial(originalDefaultNames(previous)?defaults:previous.names,previous.sound);
+ const next=initial(previous.names,previous.sound);
  next.activePlayers=previous.activePlayers.slice();next.playerOrder=previous.playerOrder.slice();
- next.turnPlayer=next.activePlayers[0];next.revision=previous.revision;return next;
+ next.turnPlayer=next.activePlayers[0];next.revision=previous.revision;
+ migrateLegacyRoster(next);return next;
 }
 function startFreshGame(quiet=false){
  if(!isCurrentRevision()){if(!quiet)window.alert("Altă filă a modificat partida. Salvează o copie înainte de reîncărcare.");return false;}
@@ -1062,6 +1078,8 @@ function reconcileSharedGame(){
   const next=mergeSharedGame(merged,s);if(next)merged=next;else unmerged=true;
  }
  if(unmerged){$("collaboration-status").hidden=false;$("collaboration-status").textContent="Există versiuni vechi incompatibile. Punctajele au fost păstrate separat în Istoric.";}
+ const corrected={...merged,names:merged.names.slice(),activePlayers:merged.activePlayers.slice(),playerOrder:merged.playerOrder.slice()};
+ if(migrateLegacyRoster(corrected))merged=corrected;
  if(collaborationFingerprint(merged)===collaborationFingerprint(before))return;
  // Never overwrite local drafts or lose this device's revision counter.
  merged.revision=before.revision;merged.drafts=before.drafts.slice();merged.sound=before.sound;
@@ -1253,13 +1271,14 @@ async function boot(){
   if(archiveCache.games.length)saveArchives(archiveCache);
  }
  if(g.finishedAt)startFreshGame(true);
+ migrateLegacyRoster(g);
  panels.forEach((p,i)=>{p.name.value=name(i);p.points.value=g.drafts[i];renderRows(i);});
  render();tick();save();document.querySelector("main").inert=false;
  try{if(navigator.storage?.persisted)persisted=await navigator.storage.persisted();}catch(e){}reportStorage();
  setInterval(tick,120);restoreCloudCredentials(true).catch(()=>{});completeAppUpdate();
 }
 document.addEventListener("pointerdown",()=>{if(!persisted&&navigator.storage?.persist)requestPersistence();},{once:true,passive:true});
-boot().catch(()=>{document.querySelector("main").inert=false;if(g.finishedAt)startFreshGame(true);panels.forEach((p,i)=>{p.name.value=name(i);p.points.value=g.drafts[i];renderRows(i);});render();tick();save();setInterval(tick,120);restoreCloudCredentials(true).catch(()=>{});completeAppUpdate();});
+boot().catch(()=>{document.querySelector("main").inert=false;if(g.finishedAt)startFreshGame(true);migrateLegacyRoster(g);panels.forEach((p,i)=>{p.name.value=name(i);p.points.value=g.drafts[i];renderRows(i);});render();tick();save();setInterval(tick,120);restoreCloudCredentials(true).catch(()=>{});completeAppUpdate();});
 
 })();
 </script></body></html>
