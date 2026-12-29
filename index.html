@@ -246,7 +246,7 @@ h1{font-size:clamp(18px,4.7vw,30px);white-space:nowrap;line-height:1.1;letter-sp
 <script>
 "use strict";
 (()=>{
-const $=id=>document.getElementById(id),KEY="scrabble-table-v2",BACKUP=KEY+"-backup",ARCHIVE=KEY+"-games",ARCHIVE_BACKUP=ARCHIVE+"-backup",OLD="scrabble-table-v1",DURATION=60000,defaults=["Diana","Melissa","Daniel","Bogdan"],colors=["#a73766","#6949a0","#256b9a","#24734c"],tints=["#fbeaf1","#f0ebfb","#e8f3fa","#e8f5eb"];
+const $=id=>document.getElementById(id),KEY="scrabble-table-v2",BACKUP=KEY+"-backup",ARCHIVE=KEY+"-games",ARCHIVE_BACKUP=ARCHIVE+"-backup",OLD="scrabble-table-v1",DURATION=60000,defaults=["Bogdan","Daiana","Daniel","Melisa"],colors=["#a73766","#6949a0","#256b9a","#24734c"],tints=["#fbeaf1","#f0ebfb","#e8f3fa","#e8f5eb"];
 const valid=n=>Number.isSafeInteger(n)&&Math.abs(n)<=1000000;
 const total=rows=>rows.reduce((s,n)=>s+n,0);
 const editActor=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2);
@@ -763,8 +763,9 @@ function showSavedNotice(played){
  el.textContent=played?"Partida anterioară a fost salvată în Istoric. Joc nou pregătit.":"Joc nou pregătit.";
  el.hidden=false;savedNoticeTimeout=setTimeout(()=>{el.hidden=true;},4500);
 }
+function originalDefaultNames(s){return JSON.stringify(s.names)===JSON.stringify(["Diana","Melissa","Daniel","Bogdan"]);}
 function freshGameFrom(previous){
- const next=initial(previous.names,previous.sound);
+ const next=initial(originalDefaultNames(previous)?defaults:previous.names,previous.sound);
  next.activePlayers=previous.activePlayers.slice();next.playerOrder=previous.playerOrder.slice();
  next.turnPlayer=next.activePlayers[0];next.revision=previous.revision;return next;
 }
