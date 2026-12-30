@@ -1230,6 +1230,34 @@ function completeAppUpdate(){
 }
 $("app-refresh").onclick=updateApp;
 
+
+/* Close on an intentional backdrop tap; never on an inside click or swipe. */
+function isBackdropPoint(dialog,event){
+ if(event.target!==dialog)return false;
+ const r=dialog.getBoundingClientRect();
+ return event.clientX<r.left||event.clientX>=r.right||event.clientY<r.top||event.clientY>=r.bottom;
+}
+function installBackdropDismiss(dialog){
+ let start=null,ready=false;
+ const reset=()=>{start=null;ready=false;};
+ dialog.addEventListener("pointerdown",e=>{
+  reset();
+  if(dialog.open&&e.isPrimary!==false&&e.button===0&&isBackdropPoint(dialog,e))start={id:e.pointerId,x:e.clientX,y:e.clientY};
+ });
+ dialog.addEventListener("pointerup",e=>{
+  ready=!!start&&dialog.open&&start.id===e.pointerId&&isBackdropPoint(dialog,e)&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=12;
+  start=null;
+ });
+ dialog.addEventListener("pointercancel",reset);
+ dialog.addEventListener("close",reset);
+ dialog.addEventListener("click",e=>{
+  const dismiss=dialog.open&&ready&&isBackdropPoint(dialog,e);
+  reset();
+  if(dismiss){e.preventDefault();e.stopPropagation();dialog.close();}
+ });
+}
+document.querySelectorAll("dialog").forEach(installBackdropDismiss);
+
 async function boot(){
  document.querySelector("main").inert=true;
  $("saved").textContent="Se verifică salvarea...";
