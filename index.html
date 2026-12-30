@@ -70,17 +70,116 @@ dialog{border:1px solid var(--pwc-border);border-radius:var(--radius-subtle);wid
 @media(orientation:landscape) and (max-height:500px){main{padding-top:max(8px,env(safe-area-inset-top))}header{padding-bottom:8px;margin-bottom:8px}.shared-timer{gap:8px;padding:8px 12px}.shared-clock{font-size:48px}.shared-actions .shared-start{min-height:48px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+
+/* Compact, viewport-sized game board. Secondary settings stay in dialogs.
+   Preserve large score-entry controls and keep all scroll inside score lists. */
+main{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+main>header,main>.shared-timer,main>.board-tools,main>.bottom{flex:0 0 auto;margin:0}
+header{min-height:48px;padding:0 0 6px;gap:6px 12px;flex-wrap:wrap}
+.brand{gap:8px}.brand img{width:36px;height:36px}.brand h1{font-size:23px}.brand span{font-size:11px;margin:0}
+.tools{gap:4px;width:auto;justify-content:flex-end}
+.tools button{min-height:44px;min-width:44px;padding:6px 10px;font-size:13px}
+.tools #app-refresh{gap:4px}.tools #app-refresh span{font-size:20px}
+.shared-timer{grid-template-columns:minmax(90px,1fr) minmax(130px,1fr) minmax(240px,1.8fr);gap:12px;padding:8px 14px}
+.turn-info{min-width:0}.turn-label{font-size:11px}.turn-name{font-size:23px;margin:2px 0;line-height:1.15;overflow-wrap:anywhere}
+.turn-choices{display:none!important}
+.shared-clock{font-size:clamp(38px,5.8vw,64px);line-height:1;font-weight:500}
+.shared-progress{height:4px;margin:5px 0 3px}.shared-status{font-size:11px;min-height:15px;line-height:1.2}
+.shared-actions{grid-column:auto;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1fr);gap:4px}
+.shared-actions button{min-height:48px;min-width:0;padding:6px 4px;font-size:13px;white-space:normal;overflow-wrap:normal}
+.shared-actions .shared-start{grid-column:auto;min-height:48px;font-size:17px}
+.board-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
+.countbar{flex:1;min-width:0;gap:6px;margin:0;flex-wrap:nowrap;font-size:13px}
+.counts{gap:3px}.counts button{min-height:40px;min-width:40px;padding:4px;font-size:13px}
+#choose-players{min-height:40px;min-width:0;padding:6px 8px;font-size:13px}
+.order-caption{margin:0;flex:none;font-size:11px;white-space:nowrap}
+.players{flex:1 1 0;min-height:0;min-width:0;grid-template-rows:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:8px;align-items:stretch}
+.player{min-height:0;min-width:0;overflow:hidden;grid-template-columns:minmax(0,1fr) 64px;grid-template-areas:"rank rank" "name turn" "score score" "add add" "rounds rounds" "entries entries";grid-template-rows:44px 48px 70px 48px 32px minmax(0,1fr);gap:5px;padding:8px}
+.player>.drag-handle{grid-area:rank;height:100%;min-height:0;padding:4px 6px}
+.player>.name{grid-area:name;height:100%;min-height:0;font-size:18px;padding:4px;line-height:1.2;text-overflow:ellipsis}
+.player>.select-turn{grid-area:turn;height:100%;min-height:0;min-width:0;width:100%;font-size:12px;padding:4px 2px;white-space:normal;overflow-wrap:normal}
+.player>.score-total{grid-area:score;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-width:0}
+.score-total .label{min-height:0;font-size:11px;line-height:1.2}
+.score-total .total{min-height:0;font-size:clamp(34px,5vw,56px);line-height:1.05;font-weight:500}
+.score-total .total.wide{font-size:clamp(23px,3.8vw,38px)}
+.player>.addbox{grid-area:add;min-width:0;height:100%;grid-template-columns:minmax(0,1fr) 48px 48px;grid-template-rows:minmax(0,1fr);gap:4px}
+.player>.addbox .points{grid-column:auto;min-height:0;height:100%;font-size:16px;padding:4px 2px}
+.player>.addbox button{min-height:0;height:100%;padding:0}
+.player>.history-label{grid-area:rounds;min-height:0;min-width:0;width:100%;height:100%;padding:3px 4px;font-size:12px;font-weight:500;border-color:var(--pwc-border);background:var(--pwc-near-white);color:var(--pwc-dark-grey)}
+.player>.entries{grid-area:entries;min-height:0;max-height:100%;align-self:stretch;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;padding:4px 0 0;gap:3px;grid-auto-rows:min-content}
+.player>.entries .entry{min-height:36px;grid-template-columns:18px minmax(0,1fr) 36px}
+.player>.entries .entry input,.player>.entries .entry button{height:36px;min-height:36px;min-width:0;font-size:16px;padding:3px}
+.player>.entries .entry button{font-size:22px}
+.player>.entries .empty{padding:4px 0;font-size:12px}
+.bottom{min-height:40px;gap:3px 6px;padding:4px 0 0;border-top:1px solid var(--pwc-border);justify-content:flex-end;flex-wrap:wrap}
+.bottom #saved{flex:1;min-width:70px;font-size:11px;line-height:1.2}
+.bottom button{min-height:36px;min-width:0;padding:5px 8px;font-size:12px;white-space:nowrap}
+.bottom #help-open{min-width:36px;font-size:15px}
+#cloud-open{gap:4px}
+.game-saved-notice,.app-update-status{position:fixed;z-index:6;left:50%;bottom:calc(44px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);margin:0;padding:6px 10px;border:1px solid var(--pwc-border);border-radius:4px;background:var(--pwc-white);font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);pointer-events:none}
+#turns-dialog{width:min(92vw,460px)}
+.turns-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.turns-dialog-heading h2{margin:0;overflow-wrap:anywhere}.turns-dialog-heading button{padding:4px;font-size:24px;flex:none}
+#turns-content>.entries{display:grid!important;max-height:min(56dvh,460px);min-height:48px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#turns-content .entry{grid-template-columns:24px minmax(0,1fr) 48px}
+#help-close{width:100%}
+@media(min-width:1000px) and (min-height:700px){main{gap:8px;padding-top:max(12px,env(safe-area-inset-top))}.player{padding:12px;gap:6px;grid-template-rows:44px 48px 82px 48px 36px minmax(0,1fr)}.score-total .total{font-size:64px}}
+/* At intermediate widths the score field still has a useful width. */
+@media(min-width:600px) and (max-width:735px){.players{gap:6px}.player{padding:5px;grid-template-columns:minmax(0,1fr) 52px}.player>.name{font-size:16px}.player>.select-turn{font-size:11px}.player>.addbox{grid-template-columns:minmax(0,1fr) 40px 40px;gap:3px}.player>.addbox button{min-width:0}.shared-timer{grid-template-columns:minmax(70px,.8fr) minmax(110px,1fr) minmax(210px,1.8fr);padding:8px;gap:6px}.shared-actions button{font-size:12px}.order-caption{display:none}}
+@media(max-height:650px) and (min-width:600px){
+ main{gap:4px}.shared-timer{padding:6px 10px}.shared-clock{font-size:48px}.turn-name{font-size:21px}
+ .player{grid-template-rows:36px 44px 52px 48px 30px minmax(0,1fr);gap:4px;padding:6px}.score-total .total{font-size:39px}
+}
+@media(max-height:500px) and (min-width:600px){
+ main{gap:4px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ header{min-height:36px;padding:0 0 3px;gap:4px 8px}.brand img{width:30px;height:30px}.brand h1{font-size:19px}.brand span{display:none}.tools button{min-height:36px;min-width:36px;font-size:12px;padding:4px 7px}
+ .shared-timer{padding:4px 8px;gap:8px}.shared-clock{font-size:40px}.shared-progress{margin:3px 0 2px;height:3px}.shared-status{font-size:10px;min-height:12px}.turn-name{font-size:18px}.shared-actions button,.shared-actions .shared-start{min-height:44px;font-size:13px}
+ .board-tools{min-height:32px}.counts button,#choose-players{min-height:32px;min-width:32px;padding:3px 6px;font-size:12px}
+ .player{grid-template-rows:30px 36px 35px 44px 28px minmax(0,1fr);gap:3px;padding:5px}.player>.name{font-size:16px}.turn-position{font-size:12px}.rank-medal svg{width:20px;height:20px}
+ .player>.score-total{flex-direction:row;justify-content:space-between;padding:0 4px}.score-total .total{font-size:32px}.score-total .total.wide{font-size:23px}
+ .bottom{min-height:32px;padding:1px 0 0;gap:2px 4px}.bottom button{min-height:30px;padding:3px 6px;font-size:11px}
+}
+@media(max-width:599px){
+ main{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));gap:4px}
+ header{gap:4px;min-height:38px;padding:0 0 4px;flex-wrap:nowrap}.brand{gap:4px;min-width:0}.brand img{width:30px;height:30px}.brand h1{font-size:19px}.brand span{display:none}
+ .tools{width:auto;gap:2px;flex-wrap:nowrap;min-width:0}.tools button{font-size:11px;min-width:34px;min-height:36px;padding:4px 6px}
+ .tools #app-refresh{font-size:0;gap:0;min-width:36px;padding:4px}.tools #app-refresh span{font-size:22px}.tools #final{white-space:normal;max-width:86px}
+ .shared-timer{grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:4px 8px;padding:6px 8px}.turn-name{font-size:20px}.shared-clock{font-size:38px}.shared-progress{height:3px;margin:3px 0 2px}.shared-status{font-size:10px;min-height:12px}
+ .shared-actions{grid-column:1/-1;grid-template-columns:1.25fr .8fr 1fr}.shared-actions button,.shared-actions .shared-start{min-height:44px;font-size:13px;padding:4px}
+ .board-tools{min-height:36px}.countbar{font-size:12px;gap:4px}.counts button,#choose-players{min-height:36px;min-width:34px;padding:4px 6px;font-size:12px}.order-caption{display:none}
+ .players{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px}.players[data-count="2"]{grid-template-rows:minmax(0,1fr)}
+ .player{grid-template-columns:minmax(0,1fr) 56px;grid-template-rows:30px 36px 34px 44px 28px minmax(0,1fr);gap:3px;padding:5px}
+ .player>.name{font-size:16px}.player>.select-turn{font-size:11px}
+ .player>.drag-handle{padding:3px 4px;grid-template-columns:20px minmax(0,1fr) 14px}.turn-position{font-size:12px}.rank-medal,.rank-medal svg{width:20px;height:20px}.grip svg{width:14px;height:14px}
+ .player>.score-total{flex-direction:row;justify-content:space-between;padding:0 4px}.score-total .total{font-size:30px}.score-total .total.wide{font-size:22px}
+ .player>.addbox{grid-template-columns:minmax(0,1fr) 40px 40px;gap:3px}.player>.addbox button{min-width:0;font-size:23px}
+ .player>.entries{display:none}.player{grid-template-rows:30px 36px 34px 44px 28px;align-content:space-evenly}
+ .bottom{min-height:36px;padding:1px 0 0;gap:0 3px;justify-content:space-between}.bottom #saved{flex:0 1 auto;min-width:0;font-size:10px;white-space:nowrap}
+ .bottom button{font-size:11px;min-height:32px;padding:3px 4px}.bottom #help-open{min-width:28px}.bottom #undo{font-size:11px}
+}
+/* If the viewport is exceptionally short (e.g. keyboard or split screen),
+   allow normal scrolling instead of clipping the game controls. */
+@media(max-width:599px) and (max-height:640px),(min-width:600px) and (max-height:370px){
+ main{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+ .players{flex:none;grid-auto-rows:minmax(200px,auto);grid-template-rows:auto;align-items:stretch}
+ .players[data-count="2"]{grid-template-rows:auto}
+ .player{min-height:200px;grid-template-rows:30px 36px 35px 44px 28px minmax(0,1fr)}
+ .player>.entries{display:none}
+}
+@media(max-width:599px) and (min-height:641px) and (max-height:720px){
+ .player{grid-template-rows:26px 32px 30px 44px 25px;gap:2px;padding:4px}.turn-position{font-size:11px}.score-total .total{font-size:28px}
+}
+
 </style>
 </head>
 <body><main>
-<header><div class="brand"><img src="./icon.svg" width="48" height="48" alt=""><div><h1>Scrabble</h1><span>Scor și timp</span></div></div><div class="tools"><button id="app-refresh" class="app-refresh" type="button" aria-label="Actualizează aplicația la versiunea publicată" title="Actualizează aplicația"><span aria-hidden="true">↻</span> Actualizează</button><button id="sound" aria-label="Activează sau dezactivează sunetul">Sunet ON</button><button id="history-open">Istoric</button><button id="final" class="finalbtn">Încheie jocul</button><button id="reset">Joc nou</button></div></header>
+<header><div class="brand"><img src="./icon.svg" width="48" height="48" alt=""><div><h1>Scrabble</h1><span>Scor și timp</span></div></div><div class="tools"><button id="app-refresh" class="app-refresh" type="button" aria-label="Actualizează aplicația la versiunea publicată" title="Actualizează aplicația"><span aria-hidden="true">↻</span> Actualizează</button><button id="history-open">Istoric</button><button id="final" class="finalbtn">Încheie jocul</button></div></header>
 <section class="shared-timer" id="shared-timer" aria-label="Cronometru comun"><div class="turn-info"><div class="turn-label">LA RÂND</div><div id="turn-name" class="turn-name"></div><div id="turn-choices" class="turn-choices" aria-label="Alege jucătorul la rând"></div></div><div class="shared-clock-wrap"><div id="shared-clock" class="shared-clock">01:00</div><div class="shared-progress"><div id="shared-bar"></div></div><div id="status" class="shared-status" aria-live="polite">Pregătit</div></div><div class="shared-actions"><button id="shared-start" class="shared-start">START</button><button id="shared-reset">↻ 60 s</button><button id="shared-next">Următorul →</button></div></section>
-<div id="app-update-status" class="app-update-status" role="status" hidden></div><div id="game-saved-notice" class="game-saved-notice" role="status" hidden></div><div class="countbar"><span>Jucători</span><div class="counts" aria-label="Număr jucători"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="choose-players">Alege jucătorii</button></div><div class="order-caption"><span>Ordinea de joc</span><span>Ține apăsat și mută</span></div><div class="players" id="players"></div><div id="order-announcement" class="sr-only" aria-live="polite"></div>
-<div class="bottom"><span id="saved" role="status">Salvare automată</span><button id="cloud-open" class="cloud-button" data-state="offline" title="GitHub · neconectat" aria-label="Sincronizare GitHub"><span class="sync-dot" aria-hidden="true"></span><span>GitHub</span></button><button id="backup-open">Copii / Jocuri</button><button id="undo" aria-label="Anulează ultima adăugare" title="Anulează ultima adăugare">↶ Anulează</button></div>
-<details class="help-fold"><summary>Ajutor</summary><p class="hint">Atinge numele ca să îl schimbi. Cronometrul comun pornește la START, se oprește la PAUZĂ și continuă de unde a rămas. Următorul selectează următorul jucător și pregătește 60 de secunde. Jucătorii ascunși își păstrează punctele. Scrie punctele și apasă + pentru adunare sau − pentru scădere. Poți modifica fiecare punctaj din listă; totalul se recalculează automat. Ține apăsat pe mânerul deasupra numelui și trage cardul pentru a schimba ordinea.</p></details>
+<div id="app-update-status" class="app-update-status" role="status" hidden></div><div id="game-saved-notice" class="game-saved-notice" role="status" hidden></div><div class="board-tools"><div class="countbar"><span>Jucători</span><div class="counts" aria-label="Număr jucători"><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div><button id="choose-players">Alege jucătorii</button></div><div class="order-caption"><span>Ține apăsat și mută</span></div></div><div class="players" id="players"></div><div id="order-announcement" class="sr-only" aria-live="polite"></div>
+<div class="bottom"><span id="saved" role="status">Salvare automată</span><button id="cloud-open" class="cloud-button" data-state="offline" title="GitHub · neconectat" aria-label="Sincronizare GitHub"><span class="sync-dot" aria-hidden="true"></span><span>GitHub</span></button><button id="backup-open">Copii / Jocuri</button><button id="undo" aria-label="Anulează ultima adăugare" title="Anulează ultima adăugare">↶ Anulează</button><button id="sound" aria-label="Activează sau dezactivează sunetul">Sunet ON</button><button id="reset">Joc nou</button><button id="help-open" aria-label="Ajutor" title="Ajutor">?</button></div>
+
 </main>
 <div class="notice" id="notice" hidden role="alert"><div><strong>TIMP EXPIRAT!</strong><span id="notice-name"></span></div></div>
-<dialog id="confirm"><h2>Joc nou?</h2><p>Rezultatele și data partidei actuale vor fi salvate în Istoric înainte de resetare. Numele și ordinea jucătorilor rămân.</p><div class="dialogbuttons"><button id="cancel">Anulează</button><button id="yes" class="finalbtn">Arhivează și începe</button></div></dialog>
+<dialog id="turns-dialog"><div class="turns-dialog-heading"><h2 id="turns-title">Puncte pe ture</h2><button id="turns-close" aria-label="Închide punctajele" title="Închide">×</button></div><p id="turns-summary"></p><div id="turns-content"></div></dialog><dialog id="help-dialog"><h2>Ajutor</h2><p>Atinge numele ca să îl schimbi. Cronometrul comun pornește la START, se oprește la PAUZĂ și continuă de unde a rămas. Următorul selectează următorul jucător și pregătește 60 de secunde. Jucătorii ascunși își păstrează punctele. Scrie punctele și apasă + pentru adunare sau − pentru scădere. Poți modifica fiecare punctaj din listă; totalul se recalculează automat. Ține apăsat pe mânerul deasupra numelui și trage cardul pentru a schimba ordinea.</p><p>Punctajele pe ture se pot deschide și prin butonul Ture de pe fiecare card.</p><button id="help-close" class="finalbtn">Închide</button></dialog><dialog id="confirm"><h2>Joc nou?</h2><p>Rezultatele și data partidei actuale vor fi salvate în Istoric înainte de resetare. Numele și ordinea jucătorilor rămân.</p><div class="dialogbuttons"><button id="cancel">Anulează</button><button id="yes" class="finalbtn">Arhivează și începe</button></div></dialog>
 <dialog id="choose-dialog"><h2>Alege jucătorii</h2><p>Selectează 2–4 persoane. Punctajele celor ascunși nu se șterg.</p><div id="player-choices"></div><div class="dialogbuttons"><button id="choose-cancel">Anulează</button><button id="choose-save" class="finalbtn">Confirmă</button></div></dialog><dialog id="history-dialog"><div class="history-top"><h2>Istoric partide</h2><button id="history-refresh" type="button">↻ GitHub</button></div><p id="history-count"></p><p id="history-sync-status" role="status" class="history-sync-status"></p><div id="history-list"></div><div class="dialogbuttons"><button id="history-export">Salvează copie în Fișiere</button><button id="history-close" class="finalbtn">Închide</button></div></dialog><dialog id="cloud-dialog"><h2>Sincronizare GitHub</h2><p>Salvează partidele într-un repository privat și accesează-le de pe iPad, iPhone sau calculator. Copiile locale rămân intacte.</p><div id="cloud-status" role="status" class="cloud-status">Neconectat. Jocurile sunt salvate local.</div><div id="collaboration-status" class="collaboration-status" hidden></div><div id="cloud-config" class="cloud-config"><label for="cloud-repo">Repository privat</label><input id="cloud-repo" value="SimpleJoysAbode/scrabble-data" autocomplete="off" autocapitalize="none" spellcheck="false"><label for="cloud-device">Numele dispozitivului</label><input id="cloud-device" maxlength="40" placeholder="iPad, iPhone, PC"><label for="cloud-token">Token GitHub fine-grained</label><input id="cloud-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…"><p class="cloud-note">Tokenul trebuie să aibă acces numai la acest repository: Contents — Read and write. Nu este trimis în repository și nu apare în codul public. Îl poți memora criptat pe acest dispozitiv, în două copii locale. Nu trebuie să-l reintroduci la fiecare deschidere.</p><label class="cloud-remember"><input id="cloud-remember" type="checkbox" checked> <span>Ține-mă conectat pe acest dispozitiv</span></label><p id="cloud-remember-status" class="cloud-note"></p><button id="cloud-forget" type="button" hidden>Șterge tokenul memorat</button><div class="cloud-links"><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Creează repository privat</a><a href="https://github.com/settings/personal-access-tokens/new?name=Scrabble%20sync&amp;target_name=SimpleJoysAbode&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">Creează token</a></div><button id="cloud-connect" class="finalbtn">Conectează și sincronizează</button></div><div id="cloud-connected" hidden><div class="dialogbuttons"><button id="cloud-sync" class="finalbtn">Sincronizează acum</button><button id="cloud-disconnect">Deconectează și uită tokenul</button></div><p id="cloud-confirmed" class="cloud-note" aria-live="polite"></p><button id="cloud-check-vault" type="button">Verifică tokenul memorat</button><a id="cloud-repo-link" target="_blank" rel="noopener noreferrer">Verifică fișierele în GitHub</a><h3>Partide disponibile pe alte dispozitive</h3><div id="cloud-games"></div><p class="cloud-note">Toate partidele, finalizate sau în desfășurare, sunt vizibile în Istoric. Poți continua o partidă de pe alt dispozitiv fără să înlocuiești automat jocul actual.</p></div><button id="cloud-close" class="cloud-close">Închide</button></dialog><dialog id="backup-dialog"><h2>Jocuri salvate</h2><p>Jocurile sunt salvate pe acest dispozitiv. Salvează și o copie în Fișiere / iCloud Drive pentru protecție dacă datele browserului sunt șterse.</p><p id="persistence" aria-live="polite">Se verifică stocarea...</p><div class="backup-actions"><button id="persist">Protejează stocarea</button><button id="test-sound">Testează alarma</button></div><div id="archived-games"></div><div class="backup-actions"><button id="backup-export" class="finalbtn">Salvează în Fișiere</button><label class="import-label">Importă copie<input id="backup-import" type="file" accept=".json,application/json"></label><button id="backup-close">Închide</button></div></dialog>
 <script>
 "use strict";
@@ -346,15 +445,38 @@ function release(){if(wake){const l=wake;wake=null;l.release().catch(()=>{});}}
 const panels=[];
 for(let i=0;i<4;i++){
  const section=document.createElement("section");section.className="player";section.style.setProperty("--accent",colors[i]);section.style.setProperty("--tint",tints[i]);
- section.dataset.playerId=String(i);section.innerHTML='<button class="drag-handle" type="button" aria-label="Mută cardul" title="Ține apăsat și trage stânga sau dreapta"><span class="rank-medal" aria-hidden="true"></span><span class="turn-position"></span><span class="grip" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3" r="1.25"/><circle cx="11" cy="3" r="1.25"/><circle cx="5" cy="8" r="1.25"/><circle cx="11" cy="8" r="1.25"/><circle cx="5" cy="13" r="1.25"/><circle cx="11" cy="13" r="1.25"/></svg></span></button><input class="name" aria-label="Nume jucător '+(i+1)+'" maxlength="30" autocomplete="off" spellcheck="false"><button class="select-turn" type="button">La rând</button><div class="label">Total</div><div class="total">0</div><div class="addbox"><input class="points" type="number" step="1" inputmode="numeric" enterkeyhint="done" placeholder="Pct." aria-label="Puncte noi"><button class="add" aria-label="Adaugă puncte">+</button><button class="minus" aria-label="Scade puncte">−</button></div><div class="history-label">Puncte / tură</div><div class="entries"></div>';
+ section.dataset.playerId=String(i);section.innerHTML='<button class="drag-handle" type="button" aria-label="Mută cardul" title="Ține apăsat și trage stânga sau dreapta"><span class="rank-medal" aria-hidden="true"></span><span class="turn-position"></span><span class="grip" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3" r="1.25"/><circle cx="11" cy="3" r="1.25"/><circle cx="5" cy="8" r="1.25"/><circle cx="11" cy="8" r="1.25"/><circle cx="5" cy="13" r="1.25"/><circle cx="11" cy="13" r="1.25"/></svg></span></button><input class="name" aria-label="Nume jucător '+(i+1)+'" maxlength="30" autocomplete="off" spellcheck="false"><button class="select-turn" type="button">La rând</button><div class="score-total"><div class="label">Total</div><div class="total">0</div></div><div class="addbox"><input class="points" type="number" step="1" inputmode="numeric" enterkeyhint="done" placeholder="Pct." aria-label="Puncte noi"><button class="add" aria-label="Adaugă puncte">+</button><button class="minus" aria-label="Scade puncte">−</button></div><button class="history-label" type="button" aria-label="Vezi punctajele pe ture">Ture · 0</button><div class="entries"></div>';
  $("players").append(section);
- const q=s=>section.querySelector(s),p={section,handle:q(".drag-handle"),position:q(".turn-position"),medal:q(".rank-medal"),name:q(".name"),selectTurn:q(".select-turn"),add:q(".add"),minus:q(".minus"),total:q(".total"),points:q(".points"),entries:q(".entries")};panels.push(p);
+ const q=s=>section.querySelector(s),p={section,handle:q(".drag-handle"),position:q(".turn-position"),medal:q(".rank-medal"),name:q(".name"),selectTurn:q(".select-turn"),add:q(".add"),minus:q(".minus"),total:q(".total"),points:q(".points"),rounds:q(".history-label"),entries:q(".entries")};panels.push(p);
  p.name.value=name(i);p.name.oninput=()=>{const n=p.name.value.trim().slice(0,30);if(g.names[i]!==n){g.names[i]=n;bumpSettings();save();render();}};p.name.onblur=()=>{const n=name(i);if(g.names[i]!==n){g.names[i]=n;bumpSettings();save();}p.name.value=n;render();};
  p.name.onkeydown=e=>{if(e.key==="Enter")p.name.blur();};
- p.selectTurn.onclick=()=>selectTurn(i);q(".add").onclick=()=>{if(add(i,1))p.points.blur();};q(".minus").onclick=()=>{if(add(i,-1))p.points.blur();};
+ p.selectTurn.onclick=()=>selectTurn(i);p.rounds.onclick=()=>openTurnDetails(i);q(".add").onclick=()=>{if(add(i,1))p.points.blur();};q(".minus").onclick=()=>{if(add(i,-1))p.points.blur();};
  p.points.value=g.drafts[i];p.points.oninput=()=>{g.drafts[i]=p.points.value;save();};
  p.points.onkeydown=e=>{if(e.key==="Enter"){add(i);p.points.blur();}};
 }
+
+/* One board, with an independent editable score list for every player.
+   The existing list is moved into the dialog; no extra score data is created. */
+let detailPlayer=-1;
+const turnsDialog=$("turns-dialog");
+function returnTurnDetails(){
+ if(detailPlayer>=0){const p=panels[detailPlayer];p.section.append(p.entries);detailPlayer=-1;}
+}
+function updateTurnDetails(){
+ if(detailPlayer<0)return;
+ const i=detailPlayer;
+ $("turns-title").textContent=name(i)+" · Puncte pe ture";
+ $("turns-summary").textContent=g.rows[i].length+" ture · Total "+total(g.rows[i])+" pct.";
+}
+function openTurnDetails(i){
+ if(!g.activePlayers.includes(i)||turnsDialog.open)return;
+ returnTurnDetails();detailPlayer=i;
+ $("turns-content").append(panels[i].entries);updateTurnDetails();turnsDialog.showModal();
+}
+$("turns-close").onclick=()=>turnsDialog.close();
+turnsDialog.addEventListener("close",returnTurnDetails);
+$("help-open").onclick=()=>$("help-dialog").showModal();
+$("help-close").onclick=()=>$("help-dialog").close();
 function add(i,sign=0){if(g.finishedAt)return false;const f=panels[i].points;if(!f.value.trim())return true;const raw=Number(f.value),n=sign===0?raw:sign*Math.abs(raw);if(!valid(n)){f.setCustomValidity("Introdu un număr întreg.");f.reportValidity();f.setCustomValidity("");return false;}markStarted();recordAdd(g,i,n);f.value="";g.drafts[i]="";save();renderRows(i);render();return true;}
 function renderRows(i){
  const p=panels[i];p.entries.replaceChildren();
@@ -411,7 +533,7 @@ function activateDrag(){
  updateDrag(d.currentX,d.currentY);
 }
 function startDrag(e,i){
- if(g.finishedAt||drag||!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0)||!g.activePlayers.includes(i))return;
+ if(g.finishedAt||drag||e.target.closest(".entries")||!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0)||!g.activePlayers.includes(i))return;
  const handle=e.target.closest(".drag-handle");
  if(!handle&&e.target.closest("button,input,textarea,select,a,label"))return;
  const capture=handle||panels[i].section;
@@ -455,18 +577,18 @@ function renderSharedTimer(){
 }
 function render(){
  syncOrder();const count=g.activePlayers.length,locked=!!g.finishedAt,selected=g.activePlayers.includes(g.turnPlayer)?g.turnPlayer:g.activePlayers[0];
- $("players").style.setProperty("--player-count",count);$("players").classList.toggle("game-finished",locked);
+ $("players").style.setProperty("--player-count",count);$("players").dataset.count=String(count);$("players").classList.toggle("game-finished",locked);
  for(const b of document.querySelectorAll("[data-count]")){const chosen=Number(b.dataset.count)===count;b.classList.toggle("chosen",chosen);b.setAttribute("aria-pressed",String(chosen));b.disabled=locked;}
  $("choose-players").disabled=locked;
  for(let i=0;i<4;i++){const p=panels[i],running=g.running===i,last=g.running<0&&g.last===i,ms=running?Math.max(0,Math.min(DURATION,g.deadline-Date.now())):last?g.remaining:DURATION;
   p.section.hidden=!g.activePlayers.includes(i);p.section.classList.toggle("active",!locked&&selected===i);p.section.classList.toggle("urgent",running&&ms<=10000);p.section.classList.toggle("expired",!locked&&last&&g.expired);
-  p.selectTurn.textContent=!locked&&selected===i?"La rând ✓":"Alege la rând";p.selectTurn.classList.toggle("selected",!locked&&selected===i);
+  p.selectTurn.textContent=!locked&&selected===i?"La rând":"Alege";p.selectTurn.classList.toggle("selected",!locked&&selected===i);p.selectTurn.setAttribute("aria-pressed",String(!locked&&selected===i));p.selectTurn.setAttribute("aria-label","Alege "+name(i)+" la rând");p.rounds.textContent="Ture · "+g.rows[i].length;p.rounds.setAttribute("aria-label","Vezi "+g.rows[i].length+" punctaje pentru "+name(i));
   p.name.disabled=locked;p.points.disabled=locked;p.add.disabled=locked;p.minus.disabled=locked;p.selectTurn.disabled=locked;
   for(const f of p.entries.querySelectorAll("input,button"))f.disabled=locked;
   p.total.textContent=total(g.rows[i]);p.total.classList.toggle("wide",String(total(g.rows[i])).length>4);if(document.activeElement!==p.name)p.name.value=name(i);
  }
  $("final").textContent="Încheie jocul";
- $("sound").textContent="Sunet "+(g.sound?"ON":"OFF");$("undo").disabled=locked||!g.undo.length;renderPlayerRanks();renderSharedTimer();
+ $("sound").textContent="Sunet "+(g.sound?"ON":"OFF");$("undo").disabled=locked||!g.undo.length;renderPlayerRanks();renderSharedTimer();updateTurnDetails();
 }
 
 function stop(){if(g.running<0)return;const ms=Math.max(0,Math.min(DURATION,g.deadline-Date.now()));if(ms===0){expire();return;}g.last=g.running;g.running=-1;g.remaining=ms;g.deadline=0;g.expired=false;bumpTimer();release();save();render();}
