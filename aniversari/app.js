@@ -44,23 +44,24 @@ function calendar(){
   for(let i=0;i<total;i++){let day=i-start+1;if(day<1||day>count){g.append(el('div','day blank'));continue}
     const d=makeDate(y,m+1,day), people=birthdaysOn(d);
     const b=el('button','day');b.type='button';if(people.length)b.classList.add('has');if(sameDay(d,today))b.classList.add('today');if(sameDay(d,selected))b.classList.add('selected');
-    b.setAttribute('aria-label',dateFmt.format(d)+(people.length?', '+people.map(p=>p.name).join(', '):', fără aniversări'));b.setAttribute('aria-pressed',String(!!sameDay(d,selected)));
+    b.setAttribute('aria-label',dateFmt.format(d)+(people.length?', '+people.map(p=>p.name+', '+(ageText(p,y)||'vârstă necunoscută')).join('; '):', fără aniversări'));b.setAttribute('aria-pressed',String(!!sameDay(d,selected)));
     if(sameDay(d,today))b.setAttribute('aria-current','date');
     const t=el('div','day-top');t.append(el('strong','',String(day)));if(people.length)t.append(el('span','day-count',String(people.length)));b.append(t);
-    for(const p of people.slice(0,2))b.append(el('span','day-name',p.name.split(' ')[0]));
+    for(const p of people.slice(0,2)){let entry=el('span','day-entry'),name=el('span','day-name',p.name.split(' ')[0]),age=ageAt(p,y);entry.append(name,el('span','day-age',age===null?'?':String(age)));entry.title=p.name+' · '+(ageText(p,y)||'Vârstă necunoscută');b.append(entry)}
     if(people.length>2)b.append(el('span','day-more','+'+(people.length-2)));
     b.addEventListener('click',()=>{selected=sameDay(selected,d)?null:d;render();if(innerWidth<=760&&selected)$('side-title').scrollIntoView({block:'nearest',behavior:'smooth'})});g.append(b);
   }
 }
 function relative(n){return n===0?'Astăzi':n===1?'Mâine':'În '+n+' zile'}
-function ageText(p,y){if(p.year===null)return '';let a=y-p.year;return a<0?'':a===0?'Ziua nașterii':a===1?'Împlinește 1 an':'Împlinește '+a+' ani'}
+function ageAt(p,y){if(!Number.isInteger(p.year)||!Number.isInteger(y)||y<p.year)return null;return y-p.year}
+function ageText(p,y){let a=ageAt(p,y);return a===null?'':a===1?'1 an':a+' ani'}
 function row(p,d,isUpcoming){
   let b=el('button','person');b.type='button';let delta=utcDay(d)-utcDay(today);if(delta===0)b.classList.add('today-row');
   let date=el('div','person-date');date.append(el('strong','',String(p.day)),el('small','',short[p.month-1]));let info=el('div','');info.append(el('div','person-name',p.name));
-  let detail=[p.relation,p.year===null?'':String(p.year),ageText(p,d.getFullYear())].filter(Boolean).join(' · ');
+  let detail=[p.relation,p.year===null?'An necunoscut':'N. '+p.year].filter(Boolean).join(' · ');
   if(p.day!==d.getDate()||p.month!==d.getMonth()+1)detail+=(detail?' · ':'')+'Sărbătorită pe '+dateFmt.format(d);
   if(detail)info.append(el('span','person-details',detail));
-  b.append(date,info,el('span','person-relative',delta>=0&&isUpcoming?relative(delta):'›'));b.setAttribute('aria-label','Editează '+p.name+', '+p.day+' '+months[p.month-1]);b.addEventListener('click',()=>openEdit(p));return b
+  let summary=el('span','person-summary'),a=ageAt(p,d.getFullYear()),age=el('span','person-age',a===null?'—':String(a));if(a!==null)age.append(el('small','age-unit',a===1?'an':'ani'));else age.title='Anul nașterii nu este cunoscut';summary.append(age,el('span','person-relative',delta>=0&&isUpcoming?relative(delta):'Vârsta la aniversare'));b.append(date,info,summary);b.setAttribute('aria-label','Editează '+p.name+', '+p.day+' '+months[p.month-1]+', '+(ageText(p,d.getFullYear())||'vârstă necunoscută'));b.addEventListener('click',()=>openEdit(p));return b
 }
 function empty(title,desc,canAdd){let e=el('div','empty');e.append(el('strong','',title),el('span','',desc));if(canAdd){let b=el('button','primary','+ Adaugă o aniversare');b.type='button';b.addEventListener('click',()=>openEdit(null,selected));e.append(b)}return e}
 function list(){
