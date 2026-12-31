@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Aniversări">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Aniversări · Calendarul familiei</title>
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -25,6 +25,14 @@ dialog{border:1px solid var(--line);border-radius:var(--soft);padding:20px;width
 @media(max-width:365px){.brand small{display:none}.brand h1{font-size:21px}.addtop{font-size:13px;padding:8px}.calendar-head h2{font-size:18px}.day-name{font-size:9px}.day{min-height:47px}.day-count{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .brand img{width:46px;height:46px}.brand h1{letter-spacing:-.55px}.day-name{font-size:12px}.person-date{background:#fff}.person-date strong{font-size:24px}.status:empty{display:none}@media(max-width:760px){.brand img{width:38px;height:38px}.day-name{font-size:10px}}
+
+.month-jump{display:flex;align-items:center;gap:6px;border:0;padding:4px 5px 4px 0;min-height:44px;background:transparent;font-size:inherit;font-weight:400;text-align:left;text-transform:capitalize;white-space:nowrap;letter-spacing:-.35px}.month-jump:after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 3px 4px 1px;flex:none}
+.calendar-head h2{min-width:0}.person-relative{font-weight:500}.setting{display:grid;gap:8px;font-size:14px;margin-top:16px;font-weight:500}.setting select{min-height:44px;border:1px solid var(--mid);border-radius:var(--r);background:white;padding:8px;font-size:16px}
+#backup-dialog{width:min(94vw,480px)}.backup-actions button{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+#jump-dialog .fields{grid-template-columns:1.3fr 1fr}.form-hint{line-height:1.45}
+@media(max-width:760px){.calendar-head h2{font-size:19px}.month-jump{gap:4px;letter-spacing:-.45px}.calnav button{min-width:40px;width:40px}.calendar-legend{font-size:11px;gap:8px}.calendar-legend>span:last-child{display:none}.person-relative{max-width:76px}.side-top h2{font-size:19px}}
+@media(max-width:365px){.calendar-head h2{font-size:17px}.calnav button{min-width:36px;width:36px}.calnav button.today-btn{padding:0 6px}.month-jump{gap:2px}}
+@media(orientation:landscape) and (max-height:500px) and (min-width:761px){main{padding-top:8px;padding-bottom:8px}.layout{grid-template-columns:minmax(0,1.3fr) minmax(270px,1fr);gap:10px}.calendar,.side{padding:10px}.day{min-height:44px}.calendar-head{margin-bottom:4px}.calendar-sub{margin-bottom:4px}.calendar-legend{padding-top:4px}.people{max-height:210px}header{margin-bottom:8px;padding-bottom:6px}}
 </style>
 </head>
 <body>
@@ -35,7 +43,7 @@ dialog{border:1px solid var(--line);border-radius:var(--soft);padding:20px;width
 </header>
 <div class="layout">
 <section class="panel calendar" aria-label="Calendar lunar">
-<div class="calendar-head"><h2 id="month-title"></h2><nav class="calnav" aria-label="Navigare calendar">
+<div class="calendar-head"><h2><button class="month-jump" id="month-title" type="button" aria-label="Alege luna și anul"></button></h2><nav class="calnav" aria-label="Navigare calendar">
 <button id="prev" class="icon quiet" type="button" aria-label="Luna anterioară"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
 <button id="today" class="quiet today-btn" type="button">Azi</button>
 <button id="next" class="icon quiet" type="button" aria-label="Luna următoare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -72,102 +80,11 @@ dialog{border:1px solid var(--line);border-radius:var(--soft);padding:20px;width
 <dialog id="backup-dialog">
 <div class="dialog-head"><h2>Backup și setări</h2><button class="icon ghost" id="close-backup" type="button" aria-label="Închide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 <p class="backup-note">Datele rămân în memoria browserului, nu sunt trimise pe GitHub și nu se sincronizează automat între dispozitive. Salvează periodic un backup într-un loc privat; ștergerea datelor browserului poate elimina aniversările.</p>
-<div class="backup-actions"><button id="export" class="quiet" type="button">Descarcă backup JSON</button><button id="import" class="quiet" type="button">Importă backup JSON</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
-<p class="backup-note" style="margin-top:16px">Pe iPhone sau iPad, în Safari: Partajează → Adaugă la ecranul principal. Aplicația poate funcționa offline după prima încărcare completă.</p>
-<p class="backup-note" style="margin-top:10px">Pentru persoanele născute pe 29 februarie, aniversarea apare pe 28 februarie în anii nebisecți.</p>
-<p class="form-hint" style="margin-top:12px">Versiunea 1.1.0</p>
+<div class="backup-actions"><button id="export" class="quiet" type="button">Descarcă backup JSON</button><button id="import" class="quiet" type="button">Importă backup JSON</button><button id="export-ics" class="quiet" type="button">Exportă în Calendar (.ics)</button><button id="recover" class="quiet" type="button" hidden>Salvează originalul deteriorat</button><button id="restore" class="quiet" type="button" hidden>Recuperează din backup</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+<p class="backup-note" style="margin-top:16px">Pe iPhone sau iPad, în Safari: Partajează → Adaugă la ecranul principal. Aplicația poate funcționa offline după prima încărcare completă. Backupurile și fișierele .ics conțin date personale; păstrează-le într-un loc privat.</p>
+<p class="backup-note" style="margin-top:10px">Pentru persoanele născute pe 29 februarie, poți alege ziua de sărbătorire în anii nebisecți.</p>
+<label class="setting">29 februarie, în anii nebisecți<select id="leap-setting"><option value="feb28">28 februarie</option><option value="mar1">1 martie</option></select></label><p class="form-hint" style="margin-top:12px">Versiunea 1.2.0</p>
 </dialog>
-<script>
-'use strict';
-const KEY='familie.aniversari.v1', MAX=2000;
-const $=id=>document.getElementById(id);
-const months=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
-const short=['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','noi','dec'];
-const monthFmt=new Intl.DateTimeFormat('ro-RO',{month:'long',year:'numeric'});
-const dateFmt=new Intl.DateTimeFormat('ro-RO',{day:'numeric',month:'long'});
-const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('ro').trim();
-const localToday=()=>{let n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate(),12)};
-const utcDay=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
-const leap=y=>y%4===0&&(y%100!==0||y%400===0);
-const daysIn=(y,m)=>m===2?(leap(y)?29:28):[4,6,9,11].includes(m)?30:31;
-function occurrence(p,y){return new Date(y,p.month-1,Math.min(p.day,daysIn(y,p.month)),12)}
-function nextBirthday(p,t){let d=occurrence(p,t.getFullYear());if(utcDay(d)<utcDay(t))d=occurrence(p,t.getFullYear()+1);return d}
-function validDate(d,m,y){return Number.isInteger(d)&&Number.isInteger(m)&&m>=1&&m<=12&&d>=1&&d<=daysIn(y===null?2000:y,m)&&(y===null||(Number.isInteger(y)&&y>=1&&y<=9999&&((y<localToday().getFullYear())||(y===localToday().getFullYear()&&(m<localToday().getMonth()+1||(m===localToday().getMonth()+1&&d<=localToday().getDate()))))))}
-function sanitize(p){if(!p||typeof p!=='object'||typeof p.name!=='string')throw new Error('Înregistrare invalidă.');let name=p.name.trim(),day=Number(p.day),month=Number(p.month),year=p.year===null||p.year===undefined||p.year===''?null:Number(p.year);if(!name||name.length>100||!validDate(day,month,year))throw new Error('Nume sau dată invalidă.');let id=typeof p.id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(p.id)?p.id:newId();return {id,name,day,month,year,relation:typeof p.relation==='string'?p.relation.trim().slice(0,60):''}}
-function newId(){return globalThis.crypto?.randomUUID?.()||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2)}
-let records=[], storageBlocked=false, readError=false;
-function status(msg='',error=false){$('status').textContent=msg;$('status').classList.toggle('error',error)}
-function load(){try{const raw=localStorage.getItem(KEY);if(raw===null)return [];let parsed=JSON.parse(raw);if(!Array.isArray(parsed)||parsed.length>MAX)throw new Error('Backup invalid');return parsed.map(sanitize)}catch(e){readError=true;storageBlocked=true;status('Datele locale nu au putut fi citite. Nu vor fi suprascrise automat.',true);return []}}
-function persist(next){records=next;if(readError){status('Modificările sunt doar în memorie. Exportă un backup înainte de a închide.',true);return}try{localStorage.setItem(KEY,JSON.stringify(next));storageBlocked=false;status('Salvat pe acest dispozitiv.')}catch(e){storageBlocked=true;status('Memoria browserului este indisponibilă. Exportă un backup înainte de a închide.',true)}}
-records=load();
-let today=localToday(), view=new Date(today.getFullYear(),today.getMonth(),1,12), selected=null, mode='upcoming', editing=null;
-function el(tag,cls,text){let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
-function sameDay(a,b){return a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
-function birthdaysOn(d){return records.filter(p=>sameDay(occurrence(p,d.getFullYear()),d)).sort((a,b)=>a.name.localeCompare(b.name,'ro'))}
-function plural(n,one,many){return n+' '+(n===1?one:many)}
-function calendar(){
-  const y=view.getFullYear(),m=view.getMonth(),start=(new Date(y,m,1,12).getDay()+6)%7, count=daysIn(y,m+1);
-  $('month-title').textContent=monthFmt.format(view);
-  $('month-count').textContent=plural(records.filter(p=>p.month===m+1).length,'aniversare','aniversări')+' în această lună';
-  $('total-count').textContent=plural(records.length,'membru','membri');
-  const g=$('grid');g.replaceChildren();for(const w of ['Lun','Mar','Mie','Joi','Vin','Sâm','Dum'])g.append(el('div','weekday',w));
-  let total=Math.ceil((start+count)/7)*7;
-  for(let i=0;i<total;i++){let day=i-start+1;if(day<1||day>count){g.append(el('div','day blank'));continue}
-    const d=new Date(y,m,day,12), people=birthdaysOn(d);
-    const b=el('button','day');b.type='button';if(people.length)b.classList.add('has');if(sameDay(d,today))b.classList.add('today');if(sameDay(d,selected))b.classList.add('selected');
-    b.setAttribute('aria-label',dateFmt.format(d)+(people.length?', '+people.map(p=>p.name).join(', '):', fără aniversări'));b.setAttribute('aria-pressed',String(!!sameDay(d,selected)));
-    if(sameDay(d,today))b.setAttribute('aria-current','date');
-    const t=el('div','day-top');t.append(el('strong','',String(day)));if(people.length)t.append(el('span','day-count',String(people.length)));b.append(t);
-    for(const p of people.slice(0,2))b.append(el('span','day-name',p.name.split(' ')[0]));
-    if(people.length>2)b.append(el('span','day-more','+'+(people.length-2)));
-    b.addEventListener('click',()=>{selected=sameDay(selected,d)?null:d;render();if(innerWidth<=760&&selected)$('side-title').scrollIntoView({block:'nearest',behavior:'smooth'})});g.append(b);
-  }
-}
-function relative(n){return n===0?'Astăzi':n===1?'Mâine':'În '+n+' zile'}
-function ageText(p,y){if(p.year===null)return '';let a=y-p.year;return a<0?'':a===0?'Se naște':a===1?'Împlinește 1 an':'Împlinește '+a+' ani'}
-function row(p,d,isUpcoming){
-  let b=el('button','person');b.type='button';let delta=utcDay(d)-utcDay(today);if(delta===0)b.classList.add('today-row');
-  let date=el('div','person-date');date.append(el('strong','',String(p.day)),el('small','',short[p.month-1]));let info=el('div','');info.append(el('div','person-name',p.name));
-  let detail=[p.relation,p.year===null?'':String(p.year),ageText(p,d.getFullYear())].filter(Boolean).join(' · ');
-  if(p.day!==d.getDate())detail+=(detail?' · ':'')+'Sărbătorită pe '+d.getDate()+' feb.';
-  if(detail)info.append(el('span','person-details',detail));
-  b.append(date,info,el('span','person-relative',delta>=0&&isUpcoming?relative(delta):'›'));b.setAttribute('aria-label','Editează '+p.name+', '+p.day+' '+months[p.month-1]);b.addEventListener('click',()=>openEdit(p));return b
-}
-function empty(title,desc,canAdd){let e=el('div','empty');e.append(el('strong','',title),el('span','',desc));if(canAdd){let b=el('button','primary','+ Adaugă o aniversare');b.type='button';b.addEventListener('click',()=>openEdit(null,selected));e.append(b)}return e}
-function list(){
-  const root=$('people');root.replaceChildren();$('tabs').hidden=!!selected;$('selected-bar').hidden=!selected;$('side-add').hidden=!selected;$('search-box').hidden=!!selected||mode!=='all';
-  $('upcoming').setAttribute('aria-pressed',String(mode==='upcoming'));$('all').setAttribute('aria-pressed',String(mode==='all'));
-  $('list-note').textContent='';
-  if(selected){$('side-title').textContent='Aniversări în ziua aleasă';$('selected-label').textContent=dateFmt.format(selected);let rows=birthdaysOn(selected);if(!rows.length)root.append(empty('Nicio aniversare','Poți adăuga o persoană pentru această zi.',true));else for(const p of rows)root.append(row(p,selected,true));return}
-  $('side-title').textContent=mode==='all'?'Membrii familiei':'Următoarele aniversări';
-  if(!records.length){root.append(empty('Calendarul este gol','Adaugă prima dată de naștere a unui membru al familiei.',true));return}
-  const entries=records.map(p=>({p,d:nextBirthday(p,today)}));
-  if(mode==='upcoming'){entries.sort((a,b)=>utcDay(a.d)-utcDay(b.d)||a.p.name.localeCompare(b.p.name,'ro'));for(const e of entries.slice(0,8))root.append(row(e.p,e.d,true));if(entries.length>8)$('list-note').textContent='Sunt afișate următoarele 8 aniversări. Vezi toate pentru lista completă.'}
-  else {let q=norm($('search').value);let matches=entries.filter(e=>norm(e.p.name+' '+e.p.relation).includes(q)).sort((a,b)=>a.p.name.localeCompare(b.p.name,'ro'));if(!matches.length)root.append(empty('Niciun rezultat','Încearcă alt nume.',false));else for(const e of matches)root.append(row(e.p,e.d,true));$('list-note').textContent=plural(matches.length,'membru','membri')}
-}
-function render(){today=localToday();calendar();list()}
-function changeMonth(offset){view=new Date(view.getFullYear(),view.getMonth()+offset,1,12);selected=null;render()}
-$('prev').onclick=()=>changeMonth(-1);$('next').onclick=()=>changeMonth(1);$('today').onclick=()=>{today=localToday();view=new Date(today.getFullYear(),today.getMonth(),1,12);selected=null;mode='upcoming';render()};
-$('upcoming').onclick=()=>{mode='upcoming';list()};$('all').onclick=()=>{mode='all';list()};$('clear').onclick=()=>{selected=null;list();calendar()};$('search').oninput=list;
-for(let d=1;d<=31;d++)$('day').append(new Option(String(d),String(d)));
-months.forEach((m,i)=>$('month').append(new Option(m,String(i+1))));
-const edit=$('edit-dialog'),backup=$('backup-dialog');
-function openEdit(p=null,d=null){editing=p?.id||null;$('form-title').textContent=p?'Editează aniversarea':'Adaugă o aniversare';$('name').value=p?.name||'';$('day').value=p?String(p.day):d?String(d.getDate()):'';$('month').value=p?String(p.month):d?String(d.getMonth()+1):'';$('year').value=p?.year??'';$('year').max=String(localToday().getFullYear());$('relation').value=p?.relation||'';$('delete').hidden=!p;$('form-error').textContent='';edit.showModal()}
-$('add').onclick=()=>openEdit(null,selected);$('side-add').onclick=()=>openEdit(null,selected);
-$('close-edit').onclick=$('cancel').onclick=()=>edit.close();
-$('edit-form').onsubmit=e=>{e.preventDefault();try{let p=sanitize({id:editing||newId(),name:$('name').value,day:$('day').value,month:$('month').value,year:$('year').value,relation:$('relation').value});if(!editing&&records.length>=MAX)throw new Error('Limita de '+MAX+' membri a fost atinsă.');let next=editing?records.map(r=>r.id===editing?p:r):[...records,p];if(editing&&!records.some(r=>r.id===editing))throw new Error('Înregistrarea a fost modificată în altă filă.');persist(next);edit.close();selected=null;view=new Date(today.getFullYear(),p.month-1,1,12);mode='all';$('search').value='';render()}catch(err){$('form-error').textContent=err.message==='Nume sau dată invalidă.'?'Verifică numele și data de naștere (inclusiv anul).':err.message}};
-$('delete').onclick=()=>{let p=records.find(r=>r.id===editing);if(p&&confirm('Ștergi aniversarea pentru '+p.name+'?')){persist(records.filter(r=>r.id!==editing));edit.close();render()}};
-$('backup').onclick=()=>backup.showModal();$('close-backup').onclick=()=>backup.close();
-for(const dlg of [edit,backup])dlg.addEventListener('click',e=>{if(e.target!==dlg)return;let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()});
-$('export').onclick=()=>{let data=JSON.stringify({app:'aniversari',version:1,exportedAt:new Date().toISOString(),people:records},null,2);let u=URL.createObjectURL(new Blob([data],{type:'application/json'}));let a=el('a');a.href=u;let t=localToday();a.download='aniversari-backup-'+t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),15000);backup.close();status('Backup pregătit pentru descărcare.')};
-$('import').onclick=()=>$('import-file').click();
-$('import-file').onchange=async e=>{let f=e.target.files?.[0];e.target.value='';if(!f)return;try{if(f.size>1500000)throw new Error('Fișierul este prea mare.');let x=JSON.parse(await f.text());if(x.app!=='aniversari'||x.version!==1||!Array.isArray(x.people)||x.people.length>MAX)throw new Error('Fișierul nu este un backup valid al aplicației.');let incoming=x.people.map(sanitize);const key=p=>norm(p.name)+'|'+p.day+'|'+p.month+'|'+(p.year??'');let known=new Set(records.map(key)),ids=new Set(records.map(p=>p.id)),next=[...records],added=0;for(let p of incoming){if(known.has(key(p)))continue;if(ids.has(p.id))p={...p,id:newId()};known.add(key(p));ids.add(p.id);next.push(p);added++}if(next.length>MAX)throw new Error('Limita de '+MAX+' membri a fost depășită.');if(!added){backup.close();status('Nu sunt aniversări noi în acest backup.');return}if(!confirm('Adaugi '+plural(added,'aniversare','aniversări')+' din backup? Datele existente sunt păstrate.'))return;persist(next);backup.close();mode='all';selected=null;$('search').value='';render();if(!storageBlocked)status(plural(added,'aniversare importată','aniversări importate')+'.')}catch(err){backup.close();status('Import nereușit: '+err.message,true)}};
-window.addEventListener('storage',e=>{if(e.key===KEY){readError=false;records=load();render()}});
-let reg=null;
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(r=>reg=r).catch(()=>{})}
-$('refresh').onclick=async()=>{if(!navigator.onLine){status('Conectează-te la internet pentru actualizare.',true);return}if(storageBlocked){status('Exportă un backup înainte de actualizare pentru a nu pierde datele nesalvate.',true);return}try{if(reg)await reg.update()}catch(e){}location.reload()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){let now=localToday();if(!sameDay(now,today)){if(view.getMonth()===today.getMonth()&&view.getFullYear()===today.getFullYear()){view=new Date(now.getFullYear(),now.getMonth(),1,12);selected=null}render()}}});
-render();
-</script>
+<dialog id="jump-dialog"><form id="jump-form"><div class="dialog-head"><h2>Alege luna și anul</h2><button class="icon ghost" id="close-jump" type="button" aria-label="Închide">×</button></div><div class="fields"><label>Lună<select id="jump-month" required></select></label><label>An<input id="jump-year" required type="number" inputmode="numeric" min="1" max="9999" step="1"></label></div><p id="jump-error" class="error-msg" role="alert"></p><div class="dialog-actions"><button class="quiet" id="cancel-jump" type="button">Anulează</button><button class="primary" type="submit">Mergi la lună</button></div></form></dialog><script src="./app.js"></script>
 </body>
 </html>
