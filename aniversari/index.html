@@ -11,7 +11,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Aniversări · Calendarul familiei</title>
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{color-scheme:light;--orange-50:#FFF5ED;--orange-100:#FFE8D4;--orange-200:#FFCDA8;--orange-300:#FFAA72;--orange-400:#FE7C39;--orange-500:#FD5108;--ink:#000;--muted:#464646;--mid:#7D7D7D;--line:#DFE3E6;--grey:#F5F7F8;--white:#FFF;--error:#DC2626;--r:4px;--soft:8px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4}
@@ -24,6 +24,7 @@ dialog{border:1px solid var(--line);border-radius:var(--soft);padding:20px;width
 @media(max-width:760px){main{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}.layout{grid-template-columns:1fr;gap:10px}header{margin-bottom:10px;padding-bottom:10px;gap:6px}.brand{gap:7px}.brand img{width:36px;height:36px}h1{font-size:23px}.brand small{font-size:11px}.tools{gap:4px}.addtop{padding:8px 10px;font-size:14px}.calendar,.side{padding:10px}.calendar-head{margin-bottom:8px;gap:4px}.calendar-head h2{font-size:20px}.calnav{gap:2px}.calnav button{min-width:40px;width:40px;padding:0}.calnav button.today-btn{width:auto;padding:0 8px;font-size:13px}.calendar-grid{gap:3px}.weekday{font-size:11px;padding:2px 0 5px}.day{min-height:52px;padding:4px;gap:2px;font-size:13px}.day.today{padding:3px}.day-name{font-size:10px}.day-more{font-size:9px}.day-count{font-size:9px;min-width:13px;height:13px;line-height:13px}.calendar-sub{margin-bottom:6px}.calendar-legend{padding-top:8px}.side-top{margin-bottom:8px}.side-top h2{font-size:20px}.tabs{margin-bottom:6px}.people{max-height:unset}.person{min-height:62px;padding:7px 0}.footer{margin-top:10px}.status{margin-top:6px}}
 @media(max-width:365px){.brand small{display:none}.brand h1{font-size:21px}.addtop{font-size:13px;padding:8px}.calendar-head h2{font-size:18px}.day-name{font-size:9px}.day{min-height:47px}.day-count{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.brand img{width:46px;height:46px}.brand h1{letter-spacing:-.55px}.day-name{font-size:12px}.person-date{background:#fff}.person-date strong{font-size:24px}.status:empty{display:none}@media(max-width:760px){.brand img{width:38px;height:38px}.day-name{font-size:10px}}
 </style>
 </head>
 <body>
@@ -74,7 +75,7 @@ dialog{border:1px solid var(--line);border-radius:var(--soft);padding:20px;width
 <div class="backup-actions"><button id="export" class="quiet" type="button">Descarcă backup JSON</button><button id="import" class="quiet" type="button">Importă backup JSON</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 <p class="backup-note" style="margin-top:16px">Pe iPhone sau iPad, în Safari: Partajează → Adaugă la ecranul principal. Aplicația poate funcționa offline după prima încărcare completă.</p>
 <p class="backup-note" style="margin-top:10px">Pentru persoanele născute pe 29 februarie, aniversarea apare pe 28 februarie în anii nebisecți.</p>
-<p class="form-hint" style="margin-top:12px">Versiunea 1.0.0</p>
+<p class="form-hint" style="margin-top:12px">Versiunea 1.1.0</p>
 </dialog>
 <script>
 'use strict';
