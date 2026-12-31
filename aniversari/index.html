@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Aniversări">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Aniversări · Calendarul familiei</title>
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -38,6 +38,12 @@ dialog{border:1px solid var(--line);border-radius:var(--soft);padding:20px;width
 .day-entry{display:flex;align-items:center;justify-content:space-between;gap:2px;min-width:0;line-height:1.15}.day-entry .day-name{flex:1;min-width:0}.day-age{font-size:11px;font-weight:700;color:#000;background:#FFAA72;border-radius:3px;padding:1px 3px;white-space:nowrap;flex:none}.person-summary{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:64px}.person-age{display:flex;align-items:baseline;gap:3px;font-size:26px;font-weight:500;line-height:1;white-space:nowrap;letter-spacing:-.7px}.age-unit{font-size:12px;font-weight:500;letter-spacing:0}.person-relative{white-space:normal;line-height:1.2}
 @media(max-width:760px){.day-age{font-size:9px;padding:1px 2px}.day-entry .day-name{font-size:10px}.person-age{font-size:24px}.person-summary{min-width:58px}}
 @media(max-width:365px){.day-entry .day-name{font-size:9px}.day-age{font-size:9px;padding:0 1px}.day-entry{gap:1px}}
+
+.shared-state{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;text-align:left;color:var(--muted);padding:8px 4px;font-size:12px;min-height:44px}
+.sync-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#A1A8B3;flex:none}.shared-state[data-state="synced"] .sync-dot{background:#059669}.shared-state[data-state="pending"] .sync-dot,.shared-state[data-state="busy"] .sync-dot{background:#E9B01F}.shared-state[data-state="error"] .sync-dot,.shared-state[data-state="conflict"] .sync-dot{background:#DC2626}
+#shared-dialog{width:min(94vw,480px)}#shared-form{margin-top:14px}#shared-form .remember-token{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400}#shared-form .remember-token input{width:20px;height:20px;min-height:0;flex:none;accent-color:#FD5108}.small-link{font-size:13px;color:#000;text-decoration-color:#FD5108;text-underline-offset:3px;min-height:36px;display:flex;align-items:center}
+.shared-details{background:var(--grey);border:1px solid var(--line);border-radius:4px;padding:12px;margin-top:12px;display:grid;gap:4px;overflow-wrap:anywhere}.shared-details strong{font-weight:500;font-size:14px}#shared-conflicts{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;display:grid;gap:12px}.conflict-row{display:grid;gap:6px;border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:8px;font-size:14px}.conflict-row label{display:flex;align-items:start;gap:8px;cursor:pointer;padding:8px;background:var(--grey);overflow-wrap:anywhere}.conflict-row input{accent-color:#FD5108;flex:none;margin-top:3px}.conflict-row strong{font-weight:500}#shared-resolve{width:100%}#shared-info[data-error="true"]{color:#A41616}
+@media(max-width:365px){.shared-state{font-size:11px}}
 </style>
 </head>
 <body>
@@ -67,7 +73,7 @@ dialog{border:1px solid var(--line);border-radius:var(--soft);padding:20px;width
 </section>
 </div>
 <p id="status" role="status" class="status"></p>
-<footer class="footer"><small>Salvare pe acest dispozitiv · Fără cont</small><button class="ghost" id="backup" type="button">Backup și setări</button></footer>
+<footer class="footer"><button id="shared-open" class="ghost shared-state" type="button" data-state="local"><span class="sync-dot" aria-hidden="true"></span><span id="shared-label">Conectează calendarul familiei</span></button><button class="ghost" id="backup" type="button">Backup și setări</button></footer>
 </main>
 <dialog id="edit-dialog">
 <form id="edit-form">
@@ -84,12 +90,18 @@ dialog{border:1px solid var(--line);border-radius:var(--soft);padding:20px;width
 </dialog>
 <dialog id="backup-dialog">
 <div class="dialog-head"><h2>Backup și setări</h2><button class="icon ghost" id="close-backup" type="button" aria-label="Închide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-<p class="backup-note">Datele rămân în memoria browserului, nu sunt trimise pe GitHub și nu se sincronizează automat între dispozitive. Salvează periodic un backup într-un loc privat; ștergerea datelor browserului poate elimina aniversările.</p>
+<p class="backup-note">Datele sunt salvate local. Dacă activezi calendarul comun, modificările se sincronizează și într-un depozit GitHub privat. Salvează periodic un backup într-un loc privat; ștergerea datelor browserului poate elimina modificările nesincronizate.</p>
 <div class="backup-actions"><button id="export" class="quiet" type="button">Descarcă backup JSON</button><button id="import" class="quiet" type="button">Importă backup JSON</button><button id="export-ics" class="quiet" type="button">Exportă în Calendar (.ics)</button><button id="recover" class="quiet" type="button" hidden>Salvează originalul deteriorat</button><button id="restore" class="quiet" type="button" hidden>Recuperează din backup</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 <p class="backup-note" style="margin-top:16px">Pe iPhone sau iPad, în Safari: Partajează → Adaugă la ecranul principal. Aplicația poate funcționa offline după prima încărcare completă. Backupurile și fișierele .ics conțin date personale; păstrează-le într-un loc privat.</p>
 <p class="backup-note" style="margin-top:10px">Pentru persoanele născute pe 29 februarie, poți alege ziua de sărbătorire în anii nebisecți.</p>
-<label class="setting">29 februarie, în anii nebisecți<select id="leap-setting"><option value="feb28">28 februarie</option><option value="mar1">1 martie</option></select></label><p class="form-hint" style="margin-top:12px">Versiunea 1.3.0</p>
+<label class="setting">29 februarie, în anii nebisecți<select id="leap-setting"><option value="feb28">28 februarie</option><option value="mar1">1 martie</option></select></label><p class="form-hint" style="margin-top:12px">Versiunea 1.4.0</p>
 </dialog>
-<dialog id="jump-dialog"><form id="jump-form"><div class="dialog-head"><h2>Alege luna și anul</h2><button class="icon ghost" id="close-jump" type="button" aria-label="Închide">×</button></div><div class="fields"><label>Lună<select id="jump-month" required></select></label><label>An<input id="jump-year" required type="number" inputmode="numeric" min="1" max="9999" step="1"></label></div><p id="jump-error" class="error-msg" role="alert"></p><div class="dialog-actions"><button class="quiet" id="cancel-jump" type="button">Anulează</button><button class="primary" type="submit">Mergi la lună</button></div></form></dialog><script src="./app.js"></script>
+<dialog id="jump-dialog"><form id="jump-form"><div class="dialog-head"><h2>Alege luna și anul</h2><button class="icon ghost" id="close-jump" type="button" aria-label="Închide">×</button></div><div class="fields"><label>Lună<select id="jump-month" required></select></label><label>An<input id="jump-year" required type="number" inputmode="numeric" min="1" max="9999" step="1"></label></div><p id="jump-error" class="error-msg" role="alert"></p><div class="dialog-actions"><button class="quiet" id="cancel-jump" type="button">Anulează</button><button class="primary" type="submit">Mergi la lună</button></div></form></dialog><dialog id="shared-dialog"><div class="dialog-head"><h2>Calendar comun</h2><button class="icon ghost" id="shared-close" type="button" aria-label="Închide">×</button></div>
+<p class="backup-note" id="shared-info" role="status">Conectează dispozitivele la același depozit privat GitHub.</p>
+<div id="shared-connected" hidden><div class="shared-details"><strong id="shared-target"></strong><small id="shared-last"></small></div><div class="backup-actions"><button class="primary" id="shared-now" type="button">Sincronizează acum</button><button class="quiet" id="shared-change" type="button">Schimbă accesul</button><button class="quiet" id="shared-disconnect" type="button">Deconectează acest dispozitiv</button></div></div>
+<form id="shared-form" class="fields"><label>Depozit GitHub privat<input id="shared-repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="utilizator/aniversari-data"></label><label>Token de acces<input id="shared-token" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Token GitHub"></label><label class="remember-token"><input id="shared-remember" type="checkbox"> Păstrează accesul pe acest dispozitiv de încredere</label><p class="form-hint">Folosește un token dedicat cu acces Contents: Read and write la depozitul privat ales. Tokenul nu este publicat, dar salvarea în browser nu îl izolează de alte aplicații de pe același domeniu. Nu folosi un token cu acces mai larg decât este necesar.</p><a class="small-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Creează un token GitHub</a><button type="submit" class="primary" id="shared-connect">Conectează și sincronizează</button></form>
+<div id="shared-conflicts" hidden><h3>Modificări simultane</h3><p class="backup-note">Alege versiunea pentru fiecare aniversare. Nimic nu este suprascris până la confirmare.</p><div id="shared-conflict-list"></div><button id="shared-resolve" type="button" class="primary">Aplică alegerile și sincronizează</button></div>
+<p class="form-hint" style="margin-top:12px">Același depozit și același fișier <code>aniversari/birthdays.json</code> pe toate dispozitivele autorizate. Datele rămân accesibile offline. Nu transforma depozitul în unul public.</p></dialog>
+<script src="./app.js"></script><script src="./sync.js"></script>
 </body>
 </html>
