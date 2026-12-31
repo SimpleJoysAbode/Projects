@@ -5,16 +5,16 @@ const DEFAULT='SimpleJoysAbode/scrabble-data', FILE='aniversari/birthdays.json';
 const CONFIG='familie.aniversari.shared.config.v1', TOKEN='familie.aniversari.shared.token.v1', BASE='familie.aniversari.shared.baseline.v1', LOCK='familie.aniversari.shared.lock.v1', LIMIT=20000;
 const idPattern=/^[a-zA-Z0-9_-]{1,100}$/;
 function clone(x){return JSON.parse(JSON.stringify(x))}
-function canon(p){return p?JSON.stringify([p.id,p.name,p.day,p.month,p.year??null,p.relation??'']):'null'}
+function canon(p){return p?JSON.stringify([p.id,p.name,p.day,p.month,p.year??null,p.relation??'',categoryOf(p)]):'null'}
 function eq(a,b){return canon(a)===canon(b)}
 function sorted(list){return [...list].sort((a,b)=>a.id.localeCompare(b.id,'en'))}
 function signature(list){return JSON.stringify(sorted(list).map(canon))}
 function mapOf(list){return new Map(list.map(p=>[p.id,p]))}
 function snapshot(x){
- if(!x||x.app!=='aniversari-shared'||x.version!==1||!Array.isArray(x.people)||!Array.isArray(x.deleted)||x.people.length>MAX||x.deleted.length>LIMIT)throw Error('Fișierul comun este invalid. Datele nu vor fi suprascrise.');
+ if(!x||x.app!=='aniversari-shared'||![1,2].includes(x.version)||!Array.isArray(x.people)||!Array.isArray(x.deleted)||x.people.length>MAX||x.deleted.length>LIMIT)throw Error('Fișierul comun este invalid. Datele nu vor fi suprascrise.');
  const seen=new Set(),people=x.people.map(p=>{if(!p||typeof p.id!=='string'||!idPattern.test(p.id)||seen.has(p.id))throw Error('Identificatori comuni invalizi.');seen.add(p.id);return sanitize(p)});
  const deleted=[...new Set(x.deleted.map(id=>{if(typeof id!=='string'||!idPattern.test(id)||seen.has(id))throw Error('Istoric de ștergeri invalid.');return id}))].sort();
- return {app:'aniversari-shared',version:1,people:sorted(people),deleted};
+ return {app:'aniversari-shared',version:x.version,people:sorted(people),deleted};
 }
 function threeWay(base,local,remote,choices={}){
  const b=mapOf(base||[]),l=mapOf(local),r=mapOf(remote.people),deleted=new Set(remote.deleted),ids=new Set([...b.keys(),...l.keys(),...r.keys()]),result=[],conflicts=[];
@@ -39,16 +39,16 @@ function threeWay(base,local,remote,choices={}){
  }
  if(conflicts.length)return {conflicts};
  if(result.length>MAX||deleted.size>LIMIT)throw Error('Limita de stocare comună a fost atinsă. Nu s-au suprascris date.');
- return {data:{app:'aniversari-shared',version:1,people:sorted(result),deleted:[...deleted].sort()},conflicts:[]};
+ return {data:{app:'aniversari-shared',version:2,people:sorted(result),deleted:[...deleted].sort()},conflicts:[]};
 }
-function equalRemote(a,b){return signature(a.people)===signature(b.people)&&JSON.stringify(a.deleted)===JSON.stringify(b.deleted)}
+function equalRemote(a,b){return a.version===b.version&&signature(a.people)===signature(b.people)&&JSON.stringify(a.deleted)===JSON.stringify(b.deleted)}
 function targetName(s){s=String(s||'').trim();if(!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}$/.test(s)||s.split('/')[1]==='.'||s.split('/')[1]==='..')throw Error('Introdu depozitul în format utilizator/nume-repo.');return s}
 function readJSON(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
 function getToken(){try{return sessionStorage.getItem(TOKEN)||localStorage.getItem(TOKEN)||''}catch(e){return ''}}
 function storeToken(t,remember){let kept=false;try{localStorage.removeItem(TOKEN);sessionStorage.removeItem(TOKEN);if(remember){localStorage.setItem(TOKEN,t);kept=true}else{sessionStorage.setItem(TOKEN,t);kept=true}}catch(e){}return kept}
 function clearToken(){try{localStorage.removeItem(TOKEN);sessionStorage.removeItem(TOKEN)}catch(e){}}
 function writeJSON(key,v){localStorage.setItem(key,JSON.stringify(v))}
-function getBaseline(target){const s=readJSON(BASE);if(s?.target!==target.toLowerCase()||!Array.isArray(s.people))return null;try{let p=snapshot({app:'aniversari-shared',version:1,people:s.people,deleted:s.deleted||[]});return {...s,people:p.people,deleted:p.deleted}}catch(e){throw Error('Baza de sincronizare locală este deteriorată. Exportă un backup și reconectează calendarul.')} }
+function getBaseline(target){const s=readJSON(BASE);if(s?.target!==target.toLowerCase()||!Array.isArray(s.people))return null;try{let p=snapshot({app:'aniversari-shared',version:2,people:s.people,deleted:s.deleted||[]});return {...s,people:p.people,deleted:p.deleted}}catch(e){throw Error('Baza de sincronizare locală este deteriorată. Exportă un backup și reconectează calendarul.')} }
 let cfg=readJSON(CONFIG),token=getToken(),busy=false,applying=false,timer=null,conflicts=[],conflictChoices={},label='',state='local',connectedAt=null,backoff=0,editAccess=false;
 try{if(cfg)targetName(cfg.repo)}catch(e){cfg=null}
 const dlg=$('shared-dialog'),form=$('shared-form');
@@ -81,7 +81,7 @@ async function verify(repo,t){
 function filePath(branch){return '/contents/'+FILE+'?ref='+encodeURIComponent(branch)}
 async function fetchRemote(repo,t,branch){const x=await api(repo,t,filePath(branch));if(x.type!=='file'||x.encoding!=='base64'||typeof x.content!=='string'||typeof x.sha!=='string')throw Error('Fișierul comun nu poate fi citit.');let data;try{data=JSON.parse(decode(x.content))}catch(e){throw Error('Fișierul comun este deteriorat. Nu va fi suprascris.')}return {sha:x.sha,data:snapshot(data)}}
 async function putRemote(repo,t,branch,data,sha){let body={message:'Update shared birthday calendar',content:encode(JSON.stringify(data,null,2)+'\n'),branch};if(sha)body.sha=sha;return api(repo,t,'/contents/'+FILE,{method:'PUT',body})}
-function describe(p){return p?p.name+' · '+p.day+' '+months[p.month-1]+(p.year?' '+p.year:'')+(p.relation?' · '+p.relation:''):'Ștearsă / absentă'}
+function describe(p){return p?p.name+' · '+categoryText(p)+' · '+p.day+' '+months[p.month-1]+(p.year?' '+p.year:'')+(p.relation?' · '+p.relation:''):'Ștearsă / absentă'}
 function showConflicts(items){
  conflicts=items;conflictChoices={};const list=$('shared-conflict-list');list.replaceChildren();let i=0;
  for(const c of items){const box=el('div','conflict-row');box.append(el('strong','',c.mine?.name||c.theirs?.name||c.before?.name||'Aniversare'));for(const [v,title,p] of [['local','Pe acest dispozitiv',c.mine],['remote','În calendarul comun',c.theirs]]){const lab=el('label',''),input=el('input');input.type='radio';input.name='conflict-'+i;input.value=v;input.addEventListener('change',()=>{conflictChoices[c.key]=v;$('shared-resolve').disabled=Object.keys(conflictChoices).length!==conflicts.length});lab.append(input,el('span','',title+': '+describe(p)));box.append(lab)}list.append(box);i++}
@@ -144,7 +144,7 @@ form.onsubmit=async e=>{
  busy=true;paint('busy','Se verifică accesul…');
  try{
   const branch=await verify(repo,t);let remote;
-  try{remote=await fetchRemote(repo,t,branch)}catch(err){if(err.status!==404)throw err;if(getBaseline(repo))throw Error('Fișierul comun a dispărut. Nu va fi recreat automat.');if(!confirm('Fișierul comun lipsește. Creezi un fișier nou în acest depozit privat?'))return;await putRemote(repo,t,branch,{app:'aniversari-shared',version:1,people:[],deleted:[]},null);remote=await fetchRemote(repo,t,branch)}
+  try{remote=await fetchRemote(repo,t,branch)}catch(err){if(err.status!==404)throw err;if(getBaseline(repo))throw Error('Fișierul comun a dispărut. Nu va fi recreat automat.');if(!confirm('Fișierul comun lipsește. Creezi un fișier nou în acest depozit privat?'))return;await putRemote(repo,t,branch,{app:'aniversari-shared',version:2,people:[],deleted:[]},null);remote=await fetchRemote(repo,t,branch)}
   if((!cfg||cfg.repo.toLowerCase()!==repo.toLowerCase()||!getBaseline(repo))&&records.length&&!confirm('Conectezi acest calendar la '+repo+'? Cele '+records.length+' aniversări locale vor fi combinate cu cele din depozitul privat.'))return;
   try{writeJSON(CONFIG,{repo});}catch(err){throw Error('Browserul nu poate salva configurația. Activează stocarea locală.')}
   cfg={repo};token=t;const kept=storeToken(t,remember);if(!kept)status('Accesul rămâne doar în această sesiune.',true);$('shared-token').value='';editAccess=false;conflicts=[];conflictChoices={};backoff=0;updatePanel();
