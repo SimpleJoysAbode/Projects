@@ -117,3 +117,21 @@ function checkDate(){if(document.hidden)return;let now=localToday();if(!sameDay(
 window.addEventListener('focus',checkDate);setInterval(checkDate,30000);updateRecoveryUI();
 
 render();
+
+/* Month gestures: swipe or drag horizontally; preserve taps, vertical scroll and zoom. */
+function swipeMonthOffset(dx,dy,threshold=48){return Math.abs(dx)>=threshold&&Math.abs(dx)>=Math.abs(dy)*1.3?(dx<0?1:-1):0}
+function monthGestureAxis(dx,dy){if(Math.max(Math.abs(dx),Math.abs(dy))<10)return null;if(Math.abs(dx)>=Math.abs(dy)*1.3)return 'x';if(Math.abs(dy)>=Math.abs(dx)*1.15)return 'y';return null}
+(function installMonthGestures(){
+ const grid=$('grid'),panel=grid.closest('.calendar');if(!panel)return;
+ let active=null,suppressUntil=0,wheelTotal=0,wheelFired=false,wheelReset=null,animation=null;
+ panel.style.touchAction='pan-y pinch-zoom';panel.style.userSelect='none';panel.style.webkitUserSelect='none';panel.style.overscrollBehaviorX='contain';
+ function navigate(offset){let previous=view.getTime();animation?.cancel();changeMonth(offset);if(view.getTime()!==previous&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof grid.animate==='function')animation=grid.animate([{transform:'translateX('+(offset>0?14:-14)+'px)',opacity:.78},{transform:'translateX(0)',opacity:1}],{duration:180,easing:'ease-out'});}
+ panel.addEventListener('pointerdown',e=>{if(!e.isPrimary){active=null;suppressUntil=Date.now()+400;return}if(e.pointerType==='mouse'&&e.button!==0)return;suppressUntil=0;active={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null}},{passive:true});
+ window.addEventListener('pointerdown',e=>{if(active&&active.id!==e.pointerId){active=null;suppressUntil=Date.now()+400}},{capture:true,passive:true});
+ window.addEventListener('pointermove',e=>{if(!active||active.id!==e.pointerId)return;const dx=e.clientX-active.x,dy=e.clientY-active.y;if(!active.axis)active.axis=monthGestureAxis(dx,dy)},{passive:true});
+ window.addEventListener('pointerup',e=>{if(!active||active.id!==e.pointerId)return;const g=active;active=null;const dx=e.clientX-g.x,dy=e.clientY-g.y;if((g.axis||monthGestureAxis(dx,dy))!=='x')return;if(Math.abs(dx)>=10)suppressUntil=Date.now()+400;const offset=swipeMonthOffset(dx,dy);if(offset)navigate(offset)},{capture:true,passive:true});
+ window.addEventListener('pointercancel',e=>{if(active&&active.id===e.pointerId){if(active.axis==='x')suppressUntil=Date.now()+400;active=null}},{passive:true});
+ window.addEventListener('blur',()=>{active=null});
+ panel.addEventListener('click',e=>{if(e.detail!==0&&Date.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0}},true);
+ panel.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||!e.cancelable)return;const unit=e.deltaMode===1?16:e.deltaMode===2?panel.clientWidth:1,dx=e.deltaX*unit,dy=e.deltaY*unit;if(Math.abs(dx)<Math.abs(dy)*1.3||Math.abs(dx)<1)return;e.preventDefault();clearTimeout(wheelReset);wheelReset=setTimeout(()=>{wheelTotal=0;wheelFired=false},220);if(wheelFired)return;if(wheelTotal&&Math.sign(dx)!==Math.sign(wheelTotal))wheelTotal=0;wheelTotal+=dx;if(Math.abs(wheelTotal)>=64){wheelFired=true;navigate(wheelTotal>0?1:-1)}},{passive:false});
+})();

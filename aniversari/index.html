@@ -44,6 +44,7 @@ dialog{border:1px solid var(--line);border-radius:var(--soft);padding:20px;width
 #shared-dialog{width:min(94vw,480px)}#shared-form{margin-top:14px}#shared-form .remember-token{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400}#shared-form .remember-token input{width:20px;height:20px;min-height:0;flex:none;accent-color:#FD5108}.small-link{font-size:13px;color:#000;text-decoration-color:#FD5108;text-underline-offset:3px;min-height:36px;display:flex;align-items:center}
 .shared-details{background:var(--grey);border:1px solid var(--line);border-radius:4px;padding:12px;margin-top:12px;display:grid;gap:4px;overflow-wrap:anywhere}.shared-details strong{font-weight:500;font-size:14px}#shared-conflicts{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;display:grid;gap:12px}.conflict-row{display:grid;gap:6px;border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:8px;font-size:14px}.conflict-row label{display:flex;align-items:start;gap:8px;cursor:pointer;padding:8px;background:var(--grey);overflow-wrap:anywhere}.conflict-row input{accent-color:#FD5108;flex:none;margin-top:3px}.conflict-row strong{font-weight:500}#shared-resolve{width:100%}#shared-info[data-error="true"]{color:#A41616}
 @media(max-width:365px){.shared-state{font-size:11px}}
+.calendar{overflow:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}.calendar-legend .swipe-hint{margin-left:auto;color:var(--muted)}@media(max-width:760px){.calendar-legend>.swipe-hint:last-child{display:inline;white-space:normal;margin-left:0}}@media(max-width:365px){.calendar-legend .swipe-hint{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -61,7 +62,7 @@ dialog{border:1px solid var(--line);border-radius:var(--soft);padding:20px;width
 </nav></div>
 <div class="calendar-sub"><span id="month-count"></span><span id="total-count"></span></div>
 <div id="grid" class="calendar-grid"></div>
-<div class="calendar-legend"><span class="legend"><span class="swatch birth"></span>Aniversare</span><span class="legend"><span class="swatch"></span>Astăzi</span><span>Apasă pe o zi pentru detalii.</span></div>
+<div class="calendar-legend"><span class="legend"><span class="swatch birth"></span>Aniversare</span><span class="legend"><span class="swatch"></span>Astăzi</span><span class="swipe-hint">Glisează pentru a schimba luna.</span></div>
 </section>
 <section class="panel side" aria-label="Aniversări și membri">
 <div class="side-top"><h2 id="side-title">Aniversări</h2><button id="side-add" class="ghost" type="button" hidden>+ Adaugă</button></div>
@@ -94,7 +95,7 @@ dialog{border:1px solid var(--line);border-radius:var(--soft);padding:20px;width
 <div class="backup-actions"><button id="export" class="quiet" type="button">Descarcă backup JSON</button><button id="import" class="quiet" type="button">Importă backup JSON</button><button id="export-ics" class="quiet" type="button">Exportă în Calendar (.ics)</button><button id="recover" class="quiet" type="button" hidden>Salvează originalul deteriorat</button><button id="restore" class="quiet" type="button" hidden>Recuperează din backup</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 <p class="backup-note" style="margin-top:16px">Pe iPhone sau iPad, în Safari: Partajează → Adaugă la ecranul principal. Aplicația poate funcționa offline după prima încărcare completă. Backupurile și fișierele .ics conțin date personale; păstrează-le într-un loc privat.</p>
 <p class="backup-note" style="margin-top:10px">Pentru persoanele născute pe 29 februarie, poți alege ziua de sărbătorire în anii nebisecți.</p>
-<label class="setting">29 februarie, în anii nebisecți<select id="leap-setting"><option value="feb28">28 februarie</option><option value="mar1">1 martie</option></select></label><p class="form-hint" style="margin-top:12px">Versiunea 1.4.0</p>
+<label class="setting">29 februarie, în anii nebisecți<select id="leap-setting"><option value="feb28">28 februarie</option><option value="mar1">1 martie</option></select></label><p class="form-hint" style="margin-top:12px">Versiunea 1.4.1</p>
 </dialog>
 <dialog id="jump-dialog"><form id="jump-form"><div class="dialog-head"><h2>Alege luna și anul</h2><button class="icon ghost" id="close-jump" type="button" aria-label="Închide">×</button></div><div class="fields"><label>Lună<select id="jump-month" required></select></label><label>An<input id="jump-year" required type="number" inputmode="numeric" min="1" max="9999" step="1"></label></div><p id="jump-error" class="error-msg" role="alert"></p><div class="dialog-actions"><button class="quiet" id="cancel-jump" type="button">Anulează</button><button class="primary" type="submit">Mergi la lună</button></div></form></dialog><dialog id="shared-dialog"><div class="dialog-head"><h2>Calendar comun</h2><button class="icon ghost" id="shared-close" type="button" aria-label="Închide">×</button></div>
 <p class="backup-note" id="shared-info" role="status">Conectează dispozitivele la același depozit privat GitHub.</p>
