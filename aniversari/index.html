@@ -287,6 +287,27 @@ select:focus-visible,.select-trigger:focus-visible{outline:2px solid #464646;out
 }
 @media (max-width:350px){.category-filters{gap:3px}.category-filters .category-filter{padding:4px}.day-top .day-age{font-size:9px;padding:0 2px}.person-name{font-size:13px}}
 @media (orientation:landscape) and (max-height:540px){.category-filters .family-branches{flex-basis:180px}.family-branches .select-trigger,.filter .select-trigger{min-height:30px;font-size:12px;padding:4px 7px}.person{min-height:48px;padding:4px 2px 4px 0}.person-name{font-size:14px}.person-details{display:block;font-size:10px}.person-age{font-size:21px}}
+
+/* Whole-word calendar labels. Each displayed line is indivisible.
+   JavaScript fits the name to the real width and available row height. */
+.calendar-grid .day-entry[data-category]:not([hidden]){
+ display:flex;align-items:flex-start;justify-content:space-between;flex:0 0 auto;min-width:0;gap:3px;overflow:visible;
+}
+.calendar-grid .day-entry[hidden],.calendar-grid .day-more[hidden]{display:none!important}
+.calendar-grid .day-entry .day-name{
+ flex:1 1 0;min-width:0;display:block;max-height:none;overflow:hidden;
+ white-space:nowrap;overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.2;
+}
+.calendar-grid .day-name-line{
+ display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none;
+}
+.calendar-grid .day-entry .day-age{flex:0 0 auto;align-self:flex-start;line-height:1.2;white-space:nowrap}
+.calendar-grid .day-more:not([hidden]){display:block;flex:none;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calendar-grid[data-density=count] .day-entry,.calendar-grid[data-density=count] .day-more{display:none!important}
+.calendar-grid[data-density=tiny] .day-entry .day-name{max-height:none;line-height:1.15}
+.calendar-grid[data-density=tiny] .day-entry[data-category]:not([hidden]){gap:2px}
+@media(max-width:599px){.calendar-grid .day-entry[data-category]:not([hidden]){gap:2px}.calendar-grid .day-entry[data-category]:before{margin-top:3px}}
 </style>
 </head>
 <body>
@@ -342,7 +363,7 @@ select:focus-visible,.select-trigger:focus-visible{outline:2px solid #464646;out
 <div class="backup-actions"><button id="export" class="quiet" type="button">Descarcă backup JSON</button><button id="import" class="quiet" type="button">Importă backup JSON</button><button id="export-ics" class="quiet" type="button">Exportă în Calendar (.ics)</button><button id="archive-open" class="quiet archive-link" type="button">Arhivă <span id="archive-count"></span></button><button id="recover" class="quiet" type="button" hidden>Salvează originalul deteriorat</button><button id="restore" class="quiet" type="button" hidden>Recuperează din backup</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 <p class="backup-note" style="margin-top:16px">Pe iPhone sau iPad, în Safari: Partajează → Adaugă la ecranul principal. Aplicația poate funcționa offline după prima încărcare completă. Backupurile și fișierele .ics conțin date personale; păstrează-le într-un loc privat.</p>
 <p class="backup-note" style="margin-top:10px">Pentru persoanele născute pe 29 februarie, poți alege ziua de sărbătorire în anii nebisecți.</p>
-<label class="setting">29 februarie, în anii nebisecți<select id="leap-setting"><option value="feb28">28 februarie</option><option value="mar1">1 martie</option></select></label><p class="form-hint" style="margin-top:12px">Versiunea 2.0.0</p>
+<label class="setting">29 februarie, în anii nebisecți<select id="leap-setting"><option value="feb28">28 februarie</option><option value="mar1">1 martie</option></select></label><p class="form-hint" style="margin-top:12px">Versiunea 2.0.1</p>
 </dialog>
 <dialog id="archive-dialog"><div class="dialog-head"><h2>Arhivă</h2><button id="archive-close" class="icon ghost" type="button" aria-label="Închide">×</button></div><p class="backup-note">Persoanele păstrate aici nu apar în calendarul activ.</p><div class="archive-search"><input type="search" class="search" id="archive-search" placeholder="Caută în arhivă…" aria-label="Caută în arhivă"></div><div id="archive-list" class="archive-list"></div><div class="archive-footer"><span id="archive-page-label" class="form-hint"></span><div class="list-pages"><button id="archive-prev" class="icon quiet" type="button" aria-label="Pagina anterioară">‹</button><button id="archive-next" class="icon quiet" type="button" aria-label="Pagina următoare">›</button></div></div></dialog><dialog id="jump-dialog"><form id="jump-form"><div class="dialog-head"><h2>Alege luna și anul</h2><button class="icon ghost" id="close-jump" type="button" aria-label="Închide">×</button></div><div class="fields"><label>Lună<select id="jump-month" required></select></label><label>An<input id="jump-year" required type="number" inputmode="numeric" min="1" max="9999" step="1"></label></div><p id="jump-error" class="error-msg" role="alert"></p><div class="dialog-actions"><button class="quiet" id="cancel-jump" type="button">Anulează</button><button class="primary" type="submit">Mergi la lună</button></div></form></dialog><dialog id="shared-dialog"><div class="dialog-head"><h2>Calendar comun</h2><button class="icon ghost" id="shared-close" type="button" aria-label="Închide">×</button></div>
 <p class="backup-note" id="shared-info" role="status">Conectează dispozitivele la același depozit privat GitHub.</p>
@@ -350,6 +371,6 @@ select:focus-visible,.select-trigger:focus-visible{outline:2px solid #464646;out
 <form id="shared-form" class="fields"><label>Depozit GitHub privat<input id="shared-repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="utilizator/aniversari-data"></label><label>Token de acces<input id="shared-token" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Token GitHub"></label><label class="remember-token"><input id="shared-remember" type="checkbox"> Păstrează accesul pe acest dispozitiv de încredere</label><p class="form-hint">Folosește un token dedicat cu acces Contents: Read and write la depozitul privat ales. Tokenul nu este publicat, dar salvarea în browser nu îl izolează de alte aplicații de pe același domeniu. Nu folosi un token cu acces mai larg decât este necesar.</p><a class="small-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Creează un token GitHub</a><button type="submit" class="primary" id="shared-connect">Conectează și sincronizează</button></form>
 <div id="shared-conflicts" hidden><h3>Modificări simultane</h3><p class="backup-note">Alege versiunea pentru fiecare aniversare. Nimic nu este suprascris până la confirmare.</p><div id="shared-conflict-list"></div><button id="shared-resolve" type="button" class="primary">Aplică alegerile și sincronizează</button></div>
 <p class="form-hint" style="margin-top:12px">Același depozit și același fișier <code>aniversari/birthdays.json</code> pe toate dispozitivele autorizate. Datele rămân accesibile offline. Nu transforma depozitul în unul public.</p></dialog>
-<script src="./app-v2.0.0.js"></script><script src="./selects-v2.0.0.js"></script><script src="./sync-v2.0.0.js"></script>
+<script src="./app-v2.0.1.js"></script><script src="./selects-v2.0.0.js"></script><script src="./sync-v2.0.0.js"></script>
 </body>
 </html>
