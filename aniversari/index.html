@@ -191,6 +191,102 @@ main[data-family-filter="true"]{grid-template-rows:auto auto auto minmax(0,1fr) 
 #archive-dialog .archive-person:hover{background:#F5F7F8}
 @media(max-width:760px) and (orientation:portrait) and (max-height:740px){main[data-family-filter=true] .layout{grid-template-rows:auto minmax(0,1fr)}}
 @media(max-height:350px){.list-bottom{min-height:24px}.list-pages button{min-height:24px}.side-top{display:none}.tabs button{min-height:24px}.calendar-head h2{font-size:14px}.calendar-head .month-jump,.calnav button{min-height:27px}}
+
+/* Unified dashboard, scrollable list, readable portrait calendar and branded selection menus. */
+main[data-family-filter],main[data-family-filter="true"],main[data-family-filter="false"]{grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"header" "filters" "content" "status" "footer"}
+.category-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;min-width:0}
+.category-filters .category-filter{flex:0 1 auto;min-width:0}
+.category-filters .family-branches{grid-area:auto;display:flex;flex:0 1 230px;min-width:145px;margin-left:4px;max-width:100%;padding:0}
+.family-branches[hidden]{display:none!important}.family-branches>select,.family-branches>.select-shell{width:100%;min-width:0}
+.family-branches select,.family-branches .select-trigger{font-size:13px;font-weight:500;min-height:36px}
+.layout,.layout>.calendar,.layout>.side{min-height:0;min-width:0}
+.layout{grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr)}
+.side{overflow:hidden}.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.people{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#D1D5D8 transparent;touch-action:pan-y;scrollbar-gutter:stable;overflow-anchor:none}
+.people:focus-visible{outline:2px solid #464646;outline-offset:-2px}
+.people::-webkit-scrollbar{width:6px}.people::-webkit-scrollbar-thumb{background:#D1D5D8;border-radius:6px}
+.person{flex:0 0 auto;height:auto;min-height:60px;padding:8px 3px 8px 0;grid-template-columns:43px minmax(0,1fr) auto;gap:9px}
+.person>div:nth-child(2),.person-info{min-width:0;overflow:visible}
+.person-name{font-size:15px;line-height:1.24;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal}
+.person-details{display:block;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;font-size:11px;overflow-wrap:anywhere}
+.person-category{white-space:normal;max-width:100%;overflow:visible;flex-wrap:wrap}.person-category .branch-label{white-space:normal;overflow:visible;text-overflow:clip}
+.person-summary{min-width:52px;align-self:center;gap:4px}
+.person-date,.person[data-category] .person-date,.person.today-row .person-date{border:1px solid var(--line);background:#fff;color:#000}
+.person-age{font-size:24px}.list-bottom{flex:0 0 auto;min-height:20px;justify-content:space-between}.list-note{margin:0;padding:2px 0;font-size:11px}
+.calendar .day{border-color:var(--line);background:#fff}
+.calendar .day.blank{background:var(--grey);border-color:transparent}
+.calendar .day.has,.calendar .day.has[data-category]{background:#fff;border-color:var(--line)}
+.calendar .day.today,.calendar .day.selected,.calendar .day.has.today,.calendar .day.has.selected{border-color:#464646;box-shadow:inset 0 0 0 1px #464646;outline:0}
+.day-top-age[data-category=family]{background:var(--family-soft);color:var(--family-ink)}.day-top-age[data-category=friend]{background:var(--friend-soft);color:var(--friend-ink)}
+.day-entry[data-category]{align-items:flex-start;min-width:0;flex:none;gap:3px}
+.day-entry[data-category]:before{margin-top:4px;flex-shrink:0}
+.day-entry .day-name{color:var(--ink);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal;font-size:11px;line-height:1.2}
+.day-full-name{display:block}.day-first-name{display:none}
+.calendar-grid[data-name-width=narrow] .day-full-name,.calendar-grid[data-density=tiny] .day-full-name{display:none}
+.calendar-grid[data-name-width=narrow] .day-first-name,.calendar-grid[data-density=tiny] .day-first-name{display:block}
+.calendar-grid[data-name-width=narrow] .day-entry .day-name{font-size:10px}
+.calendar-grid[data-density=tiny] .day-entry .day-name{font-size:9px;line-height:1.12}
+.calendar-grid[data-density=short] .day-entry .day-name{font-size:10px}
+.calendar-grid[data-density=normal] .day-entry .day-name{font-size:12px}
+.calendar-grid[data-density=normal][data-name-width=narrow] .day-entry .day-name{font-size:10px}
+.calendar-grid[data-density=short] .day[data-single=true] .day-entry{display:flex}
+.calendar-grid[data-density=tiny] .day-entry .day-name{max-height:2.24em;overflow:hidden}
+.day-top .day-age{font-size:10px;line-height:1.25;padding:1px 3px;flex:none}
+.month-agenda{display:flex;align-items:center;gap:5px;min-width:0;min-height:22px;padding:2px 0;border:0;background:transparent;color:var(--muted);font-size:inherit;text-align:left;white-space:nowrap;line-height:1.1}
+.agenda-arrow{font-size:15px;line-height:1;color:#464646}
+.calendar-sub{align-items:center;min-height:24px}
+/* Native select fallback and enhanced controls use the same visual language. */
+select{appearance:none;-webkit-appearance:none;background-color:#fff!important;color:var(--ink);border:1px solid var(--line)!important;border-radius:6px!important;padding-right:27px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5 8 5 5 5-5' stroke='%23464646' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:right 7px center}
+select:focus-visible,.select-trigger:focus-visible{outline:2px solid #464646;outline-offset:2px}
+.select-shell{position:relative;display:block;min-width:0;width:100%;line-height:1.2}
+.select-shell>select.select-native{position:absolute!important;opacity:0!important;pointer-events:none!important;inset:0 auto auto 0!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;max-width:1px!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important}
+.select-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;color:#000;background:#fff;font-size:14px;font-weight:400;line-height:1.25;text-align:left}
+.select-trigger:hover{border-color:#7D7D7D;background:#fff}.select-trigger[aria-expanded=true]{border-color:#464646;background:#fff}
+.select-trigger:disabled{opacity:.55;cursor:not-allowed;background:#F5F7F8}
+.select-trigger[aria-invalid=true]{border-color:#A41616}
+.select-value{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.select-trigger[data-placeholder=true] .select-value{color:#7D7D7D}
+.select-chevron{flex:none;width:9px;height:9px;border-bottom:1.6px solid #464646;border-right:1.6px solid #464646;transform:rotate(45deg);margin:0 3px 4px 1px}
+.select-trigger[aria-expanded=true] .select-chevron{transform:rotate(225deg);margin-bottom:-3px}
+.select-popup{position:fixed;inset:auto;margin:0;padding:5px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;background:#fff;color:#000;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.13);min-width:0;max-width:calc(100vw - 16px);font:inherit;scrollbar-width:thin}
+.select-popup::backdrop{background:transparent}
+.select-popup .select-option{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;width:100%;min-height:42px;padding:9px 10px;border:0;border-radius:5px;background:#fff;color:#000;text-align:left;line-height:1.25;font-size:14px;font-weight:400;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.select-popup .select-option[aria-selected=true]{background:var(--orange-50);font-weight:500}
+.select-popup .select-option:focus-visible{outline:2px solid #464646;outline-offset:-2px}
+.select-option[aria-selected=true] .option-check{color:#C2440B;visibility:visible}.option-check{flex:none;visibility:hidden;font-size:15px;font-weight:600}
+.select-popup .select-option:disabled{opacity:.45;cursor:default}
+.filter>.select-shell{flex:0 1 43%;max-width:180px;width:auto;min-width:104px}
+.filter .select-trigger{min-height:38px;font-size:13px;padding:6px 8px}.fields .select-shell{width:100%}.fields .select-trigger{min-height:42px;font-size:14px}
+.dob{grid-template-columns:minmax(0,.65fr) minmax(0,1.25fr) minmax(0,1fr)}
+@media (orientation:portrait) and (min-width:600px) and (max-width:1200px){
+ main[data-family-filter] .layout,.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:8px}
+ .layout>.calendar,.layout>.side{grid-row:auto;grid-column:auto;display:flex!important}
+ .compact-switch{display:none!important}.calendar,.side{padding:10px;gap:5px}
+ .calendar-grid{grid-template-rows:17px repeat(var(--weeks,6),minmax(0,1fr))}
+ .day,.day.today{padding:4px;gap:2px}
+ .day-entry[data-category]{gap:3px}.day-entry .day-name{font-size:12px}
+ .day-top{font-size:13px}.calendar-sub{display:flex}
+ .person{min-height:62px;padding:7px 3px 7px 0}.person-name{font-size:16px}.person-details{font-size:12px}
+}
+@media (max-width:599px) and (orientation:portrait), (max-width:570px) and (orientation:landscape) and (max-height:500px){
+ main[data-family-filter] .layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:4px}
+ .compact-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;grid-column:1/-1}
+ .compact-switch button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:4px;border:1px solid var(--line);background:#fff;font-size:12px}
+ .compact-switch button[aria-pressed=true]{border-color:#464646;background:var(--grey)}
+ .compact-switch svg{width:15px;height:15px}
+ .layout[data-view=calendar]>.side,.layout[data-view=list]>.calendar{display:none!important}
+ .layout>.calendar,.layout>.side{grid-row:2;grid-column:1}
+ .category-filters .category-filter{flex:1 1 auto}
+ .category-filters .family-branches{flex:1 1 100%;min-width:0;margin:0}
+ .family-branches .select-trigger{min-height:32px;padding:5px 8px}
+ .calendar-sub{display:flex;min-height:20px}.side-top{display:flex}
+ .person{min-height:56px;padding:6px 3px 6px 0;gap:7px;grid-template-columns:39px minmax(0,1fr) auto}.person-name{font-size:14px}.person-details{font-size:11px}
+ .person-age{font-size:22px}.person-summary{min-width:49px}.person-relative{font-size:10px;max-width:67px}
+ .filter>.select-shell{min-width:100px;max-width:143px;flex-basis:44%}.filter .select-trigger{min-height:34px;font-size:12px}
+ .day-entry[data-category]:before{width:4px;height:4px;margin-top:3px}
+}
+@media (max-width:350px){.category-filters{gap:3px}.category-filters .category-filter{padding:4px}.day-top .day-age{font-size:9px;padding:0 2px}.person-name{font-size:13px}}
+@media (orientation:landscape) and (max-height:540px){.category-filters .family-branches{flex-basis:180px}.family-branches .select-trigger,.filter .select-trigger{min-height:30px;font-size:12px;padding:4px 7px}.person{min-height:48px;padding:4px 2px 4px 0}.person-name{font-size:14px}.person-details{display:block;font-size:10px}.person-age{font-size:21px}}
 </style>
 </head>
 <body>
@@ -203,24 +299,24 @@ main[data-family-filter="true"]{grid-template-rows:auto auto auto minmax(0,1fr) 
 <button type="button" class="category-filter" id="category-all" aria-pressed="true"><span>Toate</span><span class="filter-count">0</span></button>
 <button type="button" class="category-filter" id="category-family" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-4.8-8-10a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 10c0 5.2-8 10-8 10Z"/></svg><span>Familie</span><span class="filter-count">0</span></button>
 <button type="button" class="category-filter" id="category-friend" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m5 8v-2a6 6 0 0 0-3.5-5.5"/></svg><span>Prieteni</span><span class="filter-count">0</span></button>
-</nav><div id="family-branches" class="family-branches" hidden aria-label="Ramura familiei"><button id="branch-all" type="button" aria-pressed="true">Toată familia</button><button id="branch-common" type="button" aria-pressed="false">Comună</button><button id="branch-daiana" type="button" aria-pressed="false">Daiana</button><button id="branch-bogdan" type="button" aria-pressed="false">Bogdan</button><button id="branch-unknown" type="button" aria-pressed="false">Nespecificată</button></div><div class="layout" data-view="calendar"><nav class="compact-switch" aria-label="Vizualizare"><button id="view-calendar" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/></svg> Calendar</button><button id="view-list" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h2M3 12h2M3 18h2"/></svg> Aniversări</button></nav>
+<div id="family-branches" class="family-branches" aria-label="Ramura familiei"><select id="branch-filter" aria-label="Filtrează după ramura familiei"><option value="all">Ramura familiei</option><option value="common">Familie comună</option><option value="daiana">Familia Daianei</option><option value="bogdan">Familia lui Bogdan</option><option value="unknown">Nespecificată</option></select></div></nav><div class="layout" data-view="calendar"><nav class="compact-switch" aria-label="Vizualizare"><button id="view-calendar" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/></svg> Calendar</button><button id="view-list" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h2M3 12h2M3 18h2"/></svg> Aniversări</button></nav>
 <section class="panel calendar" aria-label="Calendar lunar">
 <div class="calendar-head"><h2><button class="month-jump" id="month-title" type="button" aria-label="Alege luna și anul"></button></h2><nav class="calnav" aria-label="Navigare calendar">
 <button id="prev" class="icon quiet" type="button" aria-label="Luna anterioară"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
 <button id="today" class="quiet today-btn" type="button">Azi</button>
 <button id="next" class="icon quiet" type="button" aria-label="Luna următoare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
 </nav></div>
-<div class="calendar-sub"><span id="month-count"></span><span id="total-count"></span></div>
+<div class="calendar-sub"><button id="month-agenda" class="month-agenda ghost" type="button" aria-label="Aniversările lunii"><span id="month-count"></span><span class="agenda-arrow" aria-hidden="true">›</span></button><span id="total-count"></span></div>
 <div id="grid" class="calendar-grid"></div>
 <div class="calendar-legend"><span class="legend"><span class="swatch category-family-swatch"></span>Familie</span><span class="legend"><span class="swatch category-friend-swatch"></span>Prieteni</span><span class="legend"><span class="swatch"></span>Astăzi</span><span class="swipe-hint">Glisează pentru a schimba luna.</span></div>
 </section>
 <section class="panel side" aria-label="Aniversări și membri">
 <div class="side-top"><h2 id="side-title">Aniversări</h2><button id="side-add" class="ghost" type="button" hidden>+ Adaugă</button></div>
-<div id="tabs" class="tabs"><button id="upcoming" type="button" aria-pressed="true">Urmează</button><button id="all" type="button" aria-pressed="false">Toate</button></div>
+<div id="tabs" class="tabs"><button id="upcoming" type="button" aria-pressed="true">Urmează</button><button id="month-list" type="button" aria-pressed="false">Luna</button><button id="all" type="button" aria-pressed="false">Toate</button></div>
 <div id="selected-bar" class="selection" hidden><h3 id="selected-label"></h3><button id="clear" class="ghost" type="button">Toate zilele</button></div>
 <div id="search-box" class="filter" hidden><input type="search" id="search" class="search" placeholder="Caută un nume…" aria-label="Caută un nume"><select id="sort-order" class="sort-order" aria-label="Sortează persoanele"><option value="next">Dată aniversare</option><option value="name">Nume A–Z</option><option value="name-desc">Nume Z–A</option><option value="age-asc">Vârstă ↑</option><option value="age-desc">Vârstă ↓</option></select></div>
-<div id="people" class="people"></div>
-<div class="list-bottom" id="list-bottom"><p id="list-note" class="list-note" aria-live="polite"></p><nav id="list-pages" class="list-pages" aria-label="Pagini persoane" hidden><button type="button" class="icon quiet" id="list-prev" aria-label="Pagina anterioară">‹</button><span id="list-page" aria-live="polite"></span><button type="button" class="icon quiet" id="list-next" aria-label="Pagina următoare">›</button></nav></div>
+<div id="people" class="people" tabindex="0" role="region" aria-label="Lista aniversărilor"></div>
+<div class="list-bottom" id="list-bottom"><p id="list-note" class="list-note" aria-live="polite"></p></div>
 </section>
 </div>
 <p id="status" role="status" class="status"></p>
@@ -246,7 +342,7 @@ main[data-family-filter="true"]{grid-template-rows:auto auto auto minmax(0,1fr) 
 <div class="backup-actions"><button id="export" class="quiet" type="button">Descarcă backup JSON</button><button id="import" class="quiet" type="button">Importă backup JSON</button><button id="export-ics" class="quiet" type="button">Exportă în Calendar (.ics)</button><button id="archive-open" class="quiet archive-link" type="button">Arhivă <span id="archive-count"></span></button><button id="recover" class="quiet" type="button" hidden>Salvează originalul deteriorat</button><button id="restore" class="quiet" type="button" hidden>Recuperează din backup</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 <p class="backup-note" style="margin-top:16px">Pe iPhone sau iPad, în Safari: Partajează → Adaugă la ecranul principal. Aplicația poate funcționa offline după prima încărcare completă. Backupurile și fișierele .ics conțin date personale; păstrează-le într-un loc privat.</p>
 <p class="backup-note" style="margin-top:10px">Pentru persoanele născute pe 29 februarie, poți alege ziua de sărbătorire în anii nebisecți.</p>
-<label class="setting">29 februarie, în anii nebisecți<select id="leap-setting"><option value="feb28">28 februarie</option><option value="mar1">1 martie</option></select></label><p class="form-hint" style="margin-top:12px">Versiunea 1.9.0</p>
+<label class="setting">29 februarie, în anii nebisecți<select id="leap-setting"><option value="feb28">28 februarie</option><option value="mar1">1 martie</option></select></label><p class="form-hint" style="margin-top:12px">Versiunea 2.0.0</p>
 </dialog>
 <dialog id="archive-dialog"><div class="dialog-head"><h2>Arhivă</h2><button id="archive-close" class="icon ghost" type="button" aria-label="Închide">×</button></div><p class="backup-note">Persoanele păstrate aici nu apar în calendarul activ.</p><div class="archive-search"><input type="search" class="search" id="archive-search" placeholder="Caută în arhivă…" aria-label="Caută în arhivă"></div><div id="archive-list" class="archive-list"></div><div class="archive-footer"><span id="archive-page-label" class="form-hint"></span><div class="list-pages"><button id="archive-prev" class="icon quiet" type="button" aria-label="Pagina anterioară">‹</button><button id="archive-next" class="icon quiet" type="button" aria-label="Pagina următoare">›</button></div></div></dialog><dialog id="jump-dialog"><form id="jump-form"><div class="dialog-head"><h2>Alege luna și anul</h2><button class="icon ghost" id="close-jump" type="button" aria-label="Închide">×</button></div><div class="fields"><label>Lună<select id="jump-month" required></select></label><label>An<input id="jump-year" required type="number" inputmode="numeric" min="1" max="9999" step="1"></label></div><p id="jump-error" class="error-msg" role="alert"></p><div class="dialog-actions"><button class="quiet" id="cancel-jump" type="button">Anulează</button><button class="primary" type="submit">Mergi la lună</button></div></form></dialog><dialog id="shared-dialog"><div class="dialog-head"><h2>Calendar comun</h2><button class="icon ghost" id="shared-close" type="button" aria-label="Închide">×</button></div>
 <p class="backup-note" id="shared-info" role="status">Conectează dispozitivele la același depozit privat GitHub.</p>
@@ -254,6 +350,6 @@ main[data-family-filter="true"]{grid-template-rows:auto auto auto minmax(0,1fr) 
 <form id="shared-form" class="fields"><label>Depozit GitHub privat<input id="shared-repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="utilizator/aniversari-data"></label><label>Token de acces<input id="shared-token" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Token GitHub"></label><label class="remember-token"><input id="shared-remember" type="checkbox"> Păstrează accesul pe acest dispozitiv de încredere</label><p class="form-hint">Folosește un token dedicat cu acces Contents: Read and write la depozitul privat ales. Tokenul nu este publicat, dar salvarea în browser nu îl izolează de alte aplicații de pe același domeniu. Nu folosi un token cu acces mai larg decât este necesar.</p><a class="small-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Creează un token GitHub</a><button type="submit" class="primary" id="shared-connect">Conectează și sincronizează</button></form>
 <div id="shared-conflicts" hidden><h3>Modificări simultane</h3><p class="backup-note">Alege versiunea pentru fiecare aniversare. Nimic nu este suprascris până la confirmare.</p><div id="shared-conflict-list"></div><button id="shared-resolve" type="button" class="primary">Aplică alegerile și sincronizează</button></div>
 <p class="form-hint" style="margin-top:12px">Același depozit și același fișier <code>aniversari/birthdays.json</code> pe toate dispozitivele autorizate. Datele rămân accesibile offline. Nu transforma depozitul în unul public.</p></dialog>
-<script src="./app-v1.9.0.js"></script><script src="./sync-v1.9.0.js"></script>
+<script src="./app-v2.0.0.js"></script><script src="./selects-v2.0.0.js"></script><script src="./sync-v2.0.0.js"></script>
 </body>
 </html>
