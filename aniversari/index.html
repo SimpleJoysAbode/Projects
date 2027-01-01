@@ -395,6 +395,17 @@ main,main[data-family-filter],main[data-family-filter="true"],main[data-family-f
 .sort-arrow{font-size:13px;line-height:1;flex:none}
 @media(max-width:599px){.side{--list-date-width:39px;--list-age-width:67px;--list-gap:7px}.sort-header .sort-column{font-size:11px;gap:3px}}
 @media(orientation:landscape) and (max-height:540px){.sort-header .sort-column{min-height:28px;padding-top:2px;padding-bottom:2px}}
+
+/* One-tap search dismissal, without the browser-specific duplicate clear icon. */
+.side .search-field{position:relative;display:flex;align-items:center;width:100%;min-width:0;flex:1}
+.side .search-field .search{width:100%;min-width:0;padding-right:44px}
+.side .search-field .search::-webkit-search-cancel-button,.side .search-field .search::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.side .clear-search{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;min-height:0;width:38px;height:34px;padding:0;border:0!important;box-shadow:none!important;border-radius:6px;background:transparent;color:#666;cursor:pointer}
+.side .clear-search svg{width:19px;height:19px;flex:none}
+.side .clear-search:hover{background:#EDEFF1;color:#222}
+.side .clear-search:focus-visible{outline:2px solid #777;outline-offset:-3px}
+.side .clear-search[hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:540px){.side .clear-search{height:28px}}
 </style>
 </head>
 <body>
@@ -428,7 +439,7 @@ main,main[data-family-filter],main[data-family-filter="true"],main[data-family-f
 <div class="side-top"><h2 id="side-title">Aniversări</h2><button id="side-add" class="ghost" type="button" hidden>+ Adaugă</button></div>
 <div id="tabs" class="tabs"><button id="upcoming" type="button" aria-pressed="true">Urmează</button><button id="month-list" type="button" aria-pressed="false">Luna</button><button id="all" type="button" aria-pressed="false">Toate</button></div>
 <div id="selected-bar" class="selection" hidden><h3 id="selected-label"></h3><button id="clear" class="ghost" type="button">Toate zilele</button></div>
-<div id="search-box" class="filter" hidden><input type="search" id="search" class="search" placeholder="Caută un nume…" aria-label="Caută un nume"></div>
+<div id="search-box" class="filter" hidden><div class="search-field"><input type="search" id="search" class="search" placeholder="Caută un nume…" aria-label="Caută un nume" autocomplete="off"><button type="button" class="clear-search" id="clear-search" aria-label="Anulează căutarea" title="Anulează căutarea" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div></div>
 <div class="sort-header" role="group" aria-label="Sortează lista aniversărilor">
 <button id="sort-date" class="sort-column" type="button" aria-pressed="true" data-direction="asc"><span>Data</span><span class="sort-arrow" aria-hidden="true">↑</span></button>
 <button id="sort-name" class="sort-column" type="button" aria-pressed="false" data-direction="none"><span>Nume</span><span class="sort-arrow" aria-hidden="true">↕</span></button>
@@ -460,7 +471,7 @@ main,main[data-family-filter],main[data-family-filter="true"],main[data-family-f
 <div class="backup-actions"><button id="export" class="quiet" type="button">Descarcă backup JSON</button><button id="import" class="quiet" type="button">Importă backup JSON</button><button id="export-ics" class="quiet" type="button">Exportă în Calendar (.ics)</button><button id="archive-open" class="quiet archive-link" type="button">Arhivă <span id="archive-count"></span></button><button id="recover" class="quiet" type="button" hidden>Salvează originalul deteriorat</button><button id="restore" class="quiet" type="button" hidden>Recuperează din backup</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 <p class="backup-note" style="margin-top:16px">Pe iPhone sau iPad, în Safari: Partajează → Adaugă la ecranul principal. Aplicația poate funcționa offline după prima încărcare completă. Backupurile și fișierele .ics conțin date personale; păstrează-le într-un loc privat.</p>
 <p class="backup-note" style="margin-top:10px">Pentru persoanele născute pe 29 februarie, poți alege ziua de sărbătorire în anii nebisecți.</p>
-<label class="setting">29 februarie, în anii nebisecți<select id="leap-setting"><option value="feb28">28 februarie</option><option value="mar1">1 martie</option></select></label><p class="form-hint" style="margin-top:12px">Versiunea 2.0.3</p>
+<label class="setting">29 februarie, în anii nebisecți<select id="leap-setting"><option value="feb28">28 februarie</option><option value="mar1">1 martie</option></select></label><p class="form-hint" style="margin-top:12px">Versiunea 2.0.4</p>
 </dialog>
 <dialog id="archive-dialog"><div class="dialog-head"><h2>Arhivă</h2><button id="archive-close" class="icon ghost" type="button" aria-label="Închide">×</button></div><p class="backup-note">Persoanele păstrate aici nu apar în calendarul activ.</p><div class="archive-search"><input type="search" class="search" id="archive-search" placeholder="Caută în arhivă…" aria-label="Caută în arhivă"></div><div id="archive-list" class="archive-list"></div><div class="archive-footer"><span id="archive-page-label" class="form-hint"></span><div class="list-pages"><button id="archive-prev" class="icon quiet" type="button" aria-label="Pagina anterioară">‹</button><button id="archive-next" class="icon quiet" type="button" aria-label="Pagina următoare">›</button></div></div></dialog><dialog id="jump-dialog"><form id="jump-form"><div class="dialog-head"><h2>Alege luna și anul</h2><button class="icon ghost" id="close-jump" type="button" aria-label="Închide">×</button></div><div class="fields"><label>Lună<select id="jump-month" required></select></label><label>An<input id="jump-year" required type="number" inputmode="numeric" min="1" max="9999" step="1"></label></div><p id="jump-error" class="error-msg" role="alert"></p><div class="dialog-actions"><button class="quiet" id="cancel-jump" type="button">Anulează</button><button class="primary" type="submit">Mergi la lună</button></div></form></dialog><dialog id="shared-dialog"><div class="dialog-head"><h2>Calendar comun</h2><button class="icon ghost" id="shared-close" type="button" aria-label="Închide">×</button></div>
 <p class="backup-note" id="shared-info" role="status">Conectează dispozitivele la același depozit privat GitHub.</p>
@@ -468,6 +479,6 @@ main,main[data-family-filter],main[data-family-filter="true"],main[data-family-f
 <form id="shared-form" class="fields"><label>Depozit GitHub privat<input id="shared-repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="utilizator/aniversari-data"></label><label>Token de acces<input id="shared-token" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Token GitHub"></label><label class="remember-token"><input id="shared-remember" type="checkbox"> Păstrează accesul pe acest dispozitiv de încredere</label><p class="form-hint">Folosește un token dedicat cu acces Contents: Read and write la depozitul privat ales. Tokenul nu este publicat, dar salvarea în browser nu îl izolează de alte aplicații de pe același domeniu. Nu folosi un token cu acces mai larg decât este necesar.</p><a class="small-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Creează un token GitHub</a><button type="submit" class="primary" id="shared-connect">Conectează și sincronizează</button></form>
 <div id="shared-conflicts" hidden><h3>Modificări simultane</h3><p class="backup-note">Alege versiunea pentru fiecare aniversare. Nimic nu este suprascris până la confirmare.</p><div id="shared-conflict-list"></div><button id="shared-resolve" type="button" class="primary">Aplică alegerile și sincronizează</button></div>
 <p class="form-hint" style="margin-top:12px">Același depozit și același fișier <code>aniversari/birthdays.json</code> pe toate dispozitivele autorizate. Datele rămân accesibile offline. Nu transforma depozitul în unul public.</p></dialog>
-<script src="./app-v2.0.3.js"></script><script src="./selects-v2.0.0.js"></script><script src="./sync-v2.0.0.js"></script>
+<script src="./app-v2.0.4.js"></script><script src="./selects-v2.0.0.js"></script><script src="./sync-v2.0.0.js"></script>
 </body>
 </html>
