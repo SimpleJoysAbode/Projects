@@ -678,14 +678,18 @@ scoreKeypad.addEventListener("keydown",e=>{
  else if(key==="Enter"&&e.target.tagName!=="BUTTON"){e.preventDefault();confirmKeypad(keypadState.negative?-1:1);}
 });
 
-function add(i,sign=0){if(g.finishedAt)return false;const f=panels[i].points;if(!f.value.trim())return true;const raw=Number(f.value),n=sign===0?raw:sign*Math.abs(raw);if(!valid(n)){f.setCustomValidity("Introdu un număr întreg.");f.reportValidity();f.setCustomValidity("");return false;}markStarted();recordAdd(g,i,n);f.value="";g.drafts[i]="";save();renderRows(i);render();return true;}
+function add(i,sign=0){if(g.finishedAt)return false;const f=panels[i].points;if(!f.value.trim())return true;const raw=Number(f.value),n=sign===0?raw:sign*Math.abs(raw);if(!valid(n)){f.setCustomValidity("Introdu un număr întreg.");f.reportValidity();f.setCustomValidity("");return false;}markStarted();recordAdd(g,i,n);f.value="";g.drafts[i]="";save();renderRows(i);panels[i].entries.scrollTop=0;render();return true;}
 function renderRows(i){
  const p=panels[i];p.entries.replaceChildren();
  if(!g.rows[i].length){const e=document.createElement("div");e.className="empty";e.textContent="—";p.entries.append(e);return;}
- let shownRound=0,roundTurn=0;const multiple=gameRound(g)>1;
- visibleLedger(ledgerOf(g))[i].forEach((record,j)=>{
-  const round=recordRound(record);if(round!==shownRound){shownRound=round;roundTurn=0;if(multiple){const heading=document.createElement("div");heading.className="round-entry-heading";heading.textContent="Runda "+round;p.entries.append(heading);}}
-  roundTurn++;
+ let shownRound=0;const multiple=gameRound(g)>1;
+ const counts=new Map();
+ const newestFirst=visibleLedger(ledgerOf(g))[i].map((record,j)=>{
+  const round=recordRound(record),turn=(counts.get(round)||0)+1;
+  counts.set(round,turn);return {record,j,round,turn};
+ }).sort((a,b)=>b.round-a.round||b.turn-a.turn);
+ newestFirst.forEach(({record,j,round,turn:roundTurn})=>{
+  if(round!==shownRound){shownRound=round;if(multiple){const heading=document.createElement("div");heading.className="round-entry-heading";heading.textContent="Runda "+round;p.entries.append(heading);}}
   const value=record.value,id=record.id;const row=document.createElement("div");row.className="entry";const no=document.createElement("small");no.textContent=roundTurn+".";
   const f=document.createElement("input");f.type="text";f.inputMode="none";f.readOnly=true;f.value=value;f.setAttribute("aria-label",name(i)+", punctaj "+(j+1));
   bindNumericField(f,()=>openEditKeypad(i,id));
@@ -1053,11 +1057,11 @@ function renderHistory(){
   const rows=document.createElement("div");rows.className="history-results";
   ranked.forEach(r=>{const row=document.createElement("div");row.className="history-result";row.dataset.rank=String(r.place);const place=document.createElement("span"),person=document.createElement("span"),score=document.createElement("strong");place.textContent=placeText(r.place);person.textContent=r.name;score.textContent=r.score+" pct.";row.append(place,person,score);rows.append(row);});article.append(rows);
   if(gameRound(s)>1){const group=document.createElement("details");group.className="history-rounds";const title=document.createElement("summary");title.textContent="Rezultate pe runde ("+gameRound(s)+")";group.append(title,roundTable(s));article.append(group);}
-  const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Punctaje pe ture";details.append(summary);
+  const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Punctaje pe ture · recentele primele";details.append(summary);
   const hidden=[0,1,2,3].filter(i=>!ranked.some(x=>x.i===i)&&s.rows[i].length);
-  for(const item of roundBreakdown(s)){
+  for(const item of roundBreakdown(s).reverse()){
    if(gameRound(s)>1){const h=document.createElement("strong");h.className="history-round-label";h.textContent="Runda "+item.round;details.append(h);}
-   for(const i of [...ranked.map(x=>x.i),...hidden]){const p=document.createElement("p");p.textContent=s.names[i]+(hidden.includes(i)?" (ascuns)":"")+": "+(item.rows[i].length?item.rows[i].map(n=>n<0?String(n):"+"+n).join(" · "):"—")+" = "+item.scores[i];details.append(p);}
+   for(const i of [...ranked.map(x=>x.i),...hidden]){const p=document.createElement("p");p.textContent=s.names[i]+(hidden.includes(i)?" (ascuns)":"")+": "+(item.rows[i].length?item.rows[i].slice().reverse().map(n=>n<0?String(n):"+"+n).join(" · "):"—")+" = "+item.scores[i];details.append(p);}
   }
   if(Array.isArray(s.drafts)&&s.drafts.some(v=>String(v).trim())){const p=document.createElement("p");p.textContent="Puncte neconfirmate: "+s.drafts.map((v,i)=>String(v).trim()?s.names[i]+": "+v:"").filter(Boolean).join(" · ");details.append(p);}
   if(manual&&manual.scoreMode!=="rounds"){const note=document.createElement("p");note.className="manual-hint";note.textContent="Totaluri introduse manual. Punctajele pe ture nu sunt disponibile.";article.append(note);}else{
